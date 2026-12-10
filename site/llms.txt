@@ -1,6 +1,6 @@
 # Yatsu (Raghav Sharma)
 
-> Python engineer working on agent infrastructure. Fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.
+> Learning and diving deep into AI, neuroscience and psychology to understand humans. Python engineer with fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.
 
 Site: https://yatsu.work. Bengaluru, India. Contact: battyrises@gmail.com. Code: https://github.com/Yatsuiii
 

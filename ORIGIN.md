@@ -26,3 +26,11 @@ cab487e3095fd082186c593839ebc6d157f89550e463a7c272e03d253320de29  hero.txt
 651ddf2db3e7c9255b43ef08105efcc732f6e700eb7adac02e21c4eb1389fad7  hero_s.txt
 6e8d981a0531aba2f1fe902b054f942f25662c610cba8caaf38ad75227c623f0  vessels.json
 ```
+
+## Later edits (2026-12-10, at the owner's request)
+
+The self-description now says the owner is learning and diving deep into AI, neuroscience and psychology to understand
+humans. Changed: the opening-screen tagline, the intro paragraph of the text view, the meta and Open Graph descriptions, the
+first paragraph of `index.md` and the blockquote in `llms.txt`. Also, the three contact email links in the page body are
+wrapped in `<!--email_off-->` so Cloudflare does not rewrite them into its obfuscated form. Project entries, work history and
+education were not touched.
