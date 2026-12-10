@@ -3,6 +3,7 @@
 I'm a Python engineer based in Bengaluru, building agent infrastructure: the protocols and runtimes that agents rely on (MCP, A2A, Google ADK) and supporting pieces like memory, signing, and coordination between agents. Most of my work so far is upstream: Google ADK, the A2A Python SDK, agentrust's cMCP gateway, and DataHub. After that come my own agent projects, then evaluation work on brain models, then the experiments that didn't hold up.
 
 - GitHub: https://github.com/Yatsuiii
+- Startup: https://agentreceipts.tech
 - Email: battyrises@gmail.com
 - Stack: Python, Google ADK, A2A, MCP / JSON-RPC, Vertex AI Memory Bank, LangGraph, OpenAI Agents SDK, CrewAI, Rust, Go, TypeScript, Docker, GitHub Actions, PyTorch
 
@@ -44,7 +45,7 @@ Frozen tampering cases caught, of 14:
 
 **What it doesn't catch:** someone who has the key and rewrites history. Anchoring to Rekor catches 10 of 11 frozen rewrite attacks (tested against a local stand-in for the log). It doesn't catch the one where every timestamp is moved and re-anchored. Catching that would require an online log search, which I haven't implemented. There is only one live anchor so far, from a demo where a throwaway key was used: Rekor entry 4033359777. One of the hash chain's 5 catches is due to a bug in my simulated attack, so the proper number is 4.
 
-[README and cases](https://github.com/Yatsuiii/reproduction-receipts/blob/main/agent-receipts/README.md)
+[README and cases](https://github.com/Yatsuiii/reproduction-receipts/blob/main/agent-receipts/README.md) · [agentreceipts.tech](https://agentreceipts.tech)
 
 Stack: Python · Ed25519 · Rekor
 
@@ -223,12 +224,6 @@ Stack: Python
 AWS Academy Graduate: Cloud Foundations, and Cloud Security Foundations.
 
       
-## Earlier work, before agents
-
-      
-**Traffic flow prediction.** A graph neural network in PyTorch (PyG-Temporal), benchmarked against HA, ARIMA, FC-LSTM and GCGRU at 15, 30 and 45 minutes ahead. Served with FastAPI and Docker.
-
-    
 ---
 
-About the brain: the opening one is FreeSurfer's fsaverage surface (Fischl et al., Human Brain Mapping 1999), loaded from TemplateFlow. The cerebellum, brainstem and the brain you ride through are the ICBM 2009a nonlinear symmetric template, an average of 152 adult MRI scans (© 1993-2009 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; Fonov et al., NeuroImage 2011 and 2009), loaded with nilearn. I generated the arteries myself from a simplified circle of Willis, so they are not traced from real anatomy. The lights mark my projects, not brain activity.
+About the brain: the opening brain is FreeSurfer's fsaverage surface (Fischl et al., Human Brain Mapping 1999). The rest is the ICBM 2009a nonlinear symmetric template (© 1993-2009 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; Fonov et al., NeuroImage 2011 and 2009). I generated the arteries myself from a simplified circle of Willis, so they are not traced from real anatomy. The lights mark my projects, not brain activity.

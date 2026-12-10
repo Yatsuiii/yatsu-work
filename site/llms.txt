@@ -2,7 +2,7 @@
 
 > Python engineer working on agent infrastructure. Fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.
 
-Site: https://yatsu.work. Bengaluru, India. Contact: battyrises@gmail.com. Code: https://github.com/Yatsuiii
+Site: https://yatsu.work. Bengaluru, India. Contact: battyrises@gmail.com. Code: https://github.com/Yatsuiii. Startup: https://agentreceipts.tech
 
 The home page is an interactive 3D brain; the same content is in plain HTML on that page and in Markdown below.
 
