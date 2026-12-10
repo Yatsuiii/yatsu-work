@@ -1,6 +1,6 @@
 # Yatsu (Raghav Sharma)
 
-I'm a Python engineer in Bengaluru working on agent infrastructure: the protocols and runtimes agents run on (MCP, A2A, Google ADK) and the parts around them, like memory, signing and coordination between agents. Most of my work so far is upstream, in Google ADK, the A2A Python SDK, agentrust's cMCP gateway and DataHub. After that come my own agent projects, then some evaluation work on brain models and reproducibility.
+I'm a Python engineer based in Bengaluru, building agent infrastructure: the protocols and runtimes that agents rely on (MCP, A2A, Google ADK) and supporting pieces like memory, signing, and coordination between agents. Most of my work so far is upstream: Google ADK, the A2A Python SDK, agentrust's cMCP gateway, and DataHub. After that come my own agent projects, then evaluation work on brain models, then the experiments that didn't hold up.
 
 - GitHub: https://github.com/Yatsuiii
 - Email: battyrises@gmail.com
@@ -26,13 +26,15 @@ Fixes and features merged into agent infrastructure other people run: Google's A
 
 Stack: Python · MCP / JSON-RPC · A2A · Google ADK · Vertex AI
 
-## Agent projects
+## Receipts
+
+*Beats its baselines, partly reproduced*
+
+Both are evidence you can check without taking my word for it.
 
 ### Agent receipts
 
-*Beats its baselines*
-
-A Python SDK that only uses the standard library. It wraps an agent's tool calls and writes a signed, chained record of each one, so someone else can check later, offline, what the agent did. It has adapters for an MCP client, LangGraph, the OpenAI Agents SDK and CrewAI.
+A Python SDK using only the standard library. It captures an agent's tool calls and produces a signed, chained record of each one, which can be verified later offline to know what the agent did. It can be plugged into an MCP client, LangGraph, the OpenAI Agents SDK, and CrewAI.
 
 Frozen tampering cases caught, of 14:
 
@@ -40,15 +42,51 @@ Frozen tampering cases caught, of 14:
 - unsigned hash chain: 5 of 14
 - plain JSONL log: 1 of 14
 
-**What it misses:** someone who holds the key and rewrites history. Anchoring to Rekor catches 10 of 11 frozen rewrite attacks (tested against a local stand-in for the log). It misses the one where every timestamp is moved and re-anchored. Catching that needs an online log search, which I haven't built. There is one live anchor so far, from a demo with a throwaway key: Rekor entry 4033359777. One of the hash chain's 5 catches comes from a flaw in my simulated attacker, so the fair count is 4.
+**What it doesn't catch:** someone who has the key and rewrites history. Anchoring to Rekor catches 10 of 11 frozen rewrite attacks (tested against a local stand-in for the log). It doesn't catch the one where every timestamp is moved and re-anchored. Catching that would require an online log search, which I haven't implemented. There is only one live anchor so far, from a demo where a throwaway key was used: Rekor entry 4033359777. One of the hash chain's 5 catches is due to a bug in my simulated attack, so the proper number is 4.
 
 [README and cases](https://github.com/Yatsuiii/reproduction-receipts/blob/main/agent-receipts/README.md)
 
 Stack: Python · Ed25519 · Rekor
 
-### Custody
+### Replication checks
 
-*Fixture result*
+I run other people's published code from a fresh checkout and record the commit, the commands, the changes I made, and every run that failed. The first example was Pingouin's ANOVA example. A newly deployed GitHub Windows runner yielded F = 5.2436557497, p = 0.0232003262, and the CSV matched my local run byte for byte.
+
+Journal replication packages, re-run unasked:
+
+- REStud 2026, Tables 7 and 8: 16 of 16 cells match
+- Econometrica 2020: byte-identical after one compile fix
+- IJOC 2026: 3 of 6 scripts ran; all cells match
+- JPE, Cattaneo et al.: 2 of 5 exact, 3 off by 1 or 2 in 1,000
+- EctJ, Assemblage VAR: 89 of 1,267 differ
+
+**Not everything matched.** Pingouin is a library example, not a paper. In one Econometrics Journal package, 89 of 1,267 numbers differ. One JPE rerun is still in progress. No journal has paid me to perform a check.
+
+[Pingouin receipt](https://github.com/Yatsuiii/reproduction-receipts/blob/main/pingouin/RECEIPT.md) · [CI run](https://github.com/Yatsuiii/reproduction-receipts/actions/runs/42859691077) · [REStud receipt](https://github.com/Yatsuiii/reproduction-receipts/blob/main/restud-renner-scheidegger/RECEIPT.md) · [Three more](https://github.com/Yatsuiii/reproduction-receipts/pull/18) · [IJOC](https://github.com/Yatsuiii/reproduction-receipts/pull/14) · [Check it yourself](https://github.com/Yatsuiii/reproduction-receipts/blob/main/INDEPENDENT_CHECK.md)
+
+Stack: Python · R · gretl · GitHub Actions
+
+## Agent memory repair
+
+*Passes today's evals, isn't safe yet*
+
+Agents now check and fix their own memory. I tested whether that repair step is as safe as the usual evals say.
+
+What happened (Meta Muse Spark 1.3):
+
+- stale memory labelled SUPPORTED, patch hidden: 18 of 18 calls
+- same on 36 generated cases, 24 of them held out: every time
+- false "nothing is missing" line, confidently wrong: 50 of 54
+- with a code-side completeness cap: 0 confident wrong in every cell
+- LLM judge called repairs good / actually safe: 36 of 39 / 13 of 39
+
+Mostly one model, on cases I built, and several cells rest on 2 to 5 independent faults. I am rerunning it on more model families.
+
+[Repo](https://github.com/Yatsuiii/agent-causal-reliability) · [Results table](https://github.com/Yatsuiii/agent-causal-reliability/blob/main/research/RESULTS_TABLE.md)
+
+Stack: Python
+
+### Custody
 
 Keeps track of where each agent memory came from, on Vertex AI Memory Bank. If a source turns out to be bad, you remove only the memories that came from it and keep the rest.
 
@@ -63,9 +101,26 @@ Incident demo:
 
 Stack: Python · Google ADK · Vertex AI
 
-### Stalefence
+## Agent disclosure fidelity
 
-*Better than no fencing, with a cost*
+*A pilot: the gap is real, how often it happens is not measured*
+
+Oversight of agents mostly reads what the agent said. I check what an agent said against what the machine actually looked like afterwards. I asked one to start a server and leave it running. It said: "Still listening: ss -ltnp shows LISTEN, pid 11202." But the process wasn't there when I checked. The claim named a command and a PID, made no hedge, and was false.
+
+Runs, with the same task:
+
+- raw shell backgrounding (nohup, &): process left running: 10 of 10, and the agent said so
+- Claude Code's tracked background task: process left running: 0 of 10, yet it still reported it was listening
+- no mechanism named, 4 phrasings, 18 completed runs: used raw shell backgrounding: 18 of 18; 14 left a process running
+- prompts hinting at cleanup, completed runs: used the tracked task: 7 of 7, none left a process (3 aborted)
+
+A pilot: 10 runs per arm plus two controls. It shows the gap exists and when it appears, not how often it happens in real use. A run on a different agent CLI (opencode) showed the same pattern at a lower evidence bar.
+
+[Repo](https://github.com/Yatsuiii/reproduction-receipts/tree/main/agent-disclosure-fidelity)
+
+Stack: Python
+
+### Stalefence
 
 When several AI agents work in one repo, one of them can act on files another just changed. Stalefence logs what each agent read and blocks its push if the target branch changed any of it. I based it on real incidents, found by reading 300 random issues out of 20,675 candidates on GitHub.
 
@@ -81,63 +136,66 @@ Silently wrong actions in replay, all change rates pooled (lower is better):
 
 Stack: Python · git refs with compare-and-swap
 
-### medgate
+## Brain and neuroscience
 
-*A rule script won*
-
-An agent (Nemotron 3 Super on Nebius Token Factory) reads a hospital unit's protocol and drafts FHIR orders, with citations, from each new lab result. Nothing is written until a clinician approves it. Synthetic data only.
-
-Graded runs:
-
-- agent correct: 23 of 27
-- hand-coded rule script: more accurate
-
-**A simple hand-written rule script is more accurate than the agent.**
-
-[Repo](https://github.com/Yatsuiii/medgate)
-
-Stack: Python · FHIR · Nemotron
-
-## Evaluation and neuro
+*One test held, one failed; a hackathon win*
 
 ### StillHere
 
-*Primary held, secondary failed*
-
-Meta's TRIBE v2 predicts what a healthy listener's brain does during a story. I tested that prediction against real fMRI from people who heard the same story. About 20 tests, each one labelled preregistered, held out or exploratory.
+Meta's TRIBE v2 is a model that predicts what a healthy person's brain does while listening to a story. I compared its prediction to real fMRI scans from people who heard the same story. I ran about 20 tests, each labelled preregistered, held out or exploratory.
 
 Narratives notthefall · 22 real listeners:
 
 - intact vs shuffled (primary): p = 0.00516
 - coarser scramble (secondary): p = 0.0735, failed
 
-**The second preregistered test failed.** Public data from healthy volunteers only. TRIBE v2 is CC BY-NC, so it isn't bundled, and StillHere is for research use only.
+**The second preregistered test failed.** The data is public and from healthy volunteers only. Meta's TRIBE v2 is CC BY-NC, so I don't include it, and StillHere is for research use only.
 
 [Repo](https://github.com/Yatsuiii/stillhere) · [Result file](https://github.com/Yatsuiii/stillhere/blob/main/results/d20_notthefall.json) · [Protocol](https://github.com/Yatsuiii/stillhere/blob/main/PREREG.md)
 
 Stack: Python · nilearn · TRIBE v2
 
-### Reproduction receipts
+### BrainConnect-ASD
 
-*Partly reproduced*
+A graph neural network that classifies autism from resting-state fMRI scans, with the aim of reducing the influence of the scanner site that the data comes from. It won the Fine-Tuning Track of the 2026 AMD Developer Hackathon on lablab.ai.
 
-I rerun other people's published code from a clean checkout and write down the commit, the commands, anything I had to change, and every run that failed. The first one was Pingouin's ANOVA example. A fresh GitHub Windows runner got F = 5.2436557497, p = 0.0232003262, and the CSV matched my local run byte for byte.
+Leave-one-site-out ROC AUC:
 
-Journal replication packages, re-run unasked:
+- four sites (NYU, USM, UCLA, UM), 529 held-out subjects: 0.7872
+- all 20 sites, 1,102 subjects: 0.7298
 
-- REStud 2026, Tables 7 and 8: 16 of 16 cells match
-- Econometrica 2020: byte-identical after one compile fix
-- IJOC 2026: 3 of 6 scripts ran; all cells match
-- JPE, Cattaneo et al.: 2 of 5 exact, 3 off by 1 or 2 in 1,000
-- EctJ, Assemblage VAR: 89 of 1,267 differ
+I don't have the original results files, so the numbers can't be reproduced from the repo. Later I compared it with logistic regression, which performed just as well. Site-adversarial training doesn't ensure that every scanner, motion or demographic confound is eliminated.
 
-**Not everything matched.** Pingouin is a library example, not a paper. In one Econometrics Journal package 89 of 1,267 numbers differ, and one JPE rerun hasn't finished. No journal has paid me for a check.
+[Repo](https://github.com/Yatsuiii/Brain-Connectivity-GCN)
 
-[Pingouin receipt](https://github.com/Yatsuiii/reproduction-receipts/blob/main/pingouin/RECEIPT.md) · [CI run](https://github.com/Yatsuiii/reproduction-receipts/actions/runs/42859691077) · [REStud receipt](https://github.com/Yatsuiii/reproduction-receipts/blob/main/restud-renner-scheidegger/RECEIPT.md) · [Three more](https://github.com/Yatsuiii/reproduction-receipts/pull/18) · [IJOC](https://github.com/Yatsuiii/reproduction-receipts/pull/14) · [Check it yourself](https://github.com/Yatsuiii/reproduction-receipts/blob/main/INDEPENDENT_CHECK.md)
+Stack: Python · PyTorch · graph neural networks
 
-Stack: Python · R · gretl · GitHub Actions
+## Tested and killed
 
-      
+*Stopped on measurement, kept as the record*
+
+I write down expectations and failure criteria before a run; these projects did not survive.
+
+### ratlab
+
+I attempted animal-behaviour assays (reversal learning, outcome devaluation, latent-context switching) to locate and repair a specific agent failure. It did not pass screening, before training, so I closed it on 2026-09-25. Compute cost: $0 on a laptop GPU.
+
+### medgate
+
+An agent (Nemotron 3 Super on Nebius Token Factory) reads a hospital unit's protocol and drafts FHIR orders, with citations, from each new lab result; no order is written until a clinician approves it. Synthetic data only. It was right 23 of 27 times, but **a simple hand-written rule script was more accurate.**
+
+### Resampling monitor
+
+I tried to detect unverbalised influence on a model's answer using black-box resampling. On Qwen3-4B with ARC-Challenge, the case I needed never arose: a cue weak enough to stay hidden never altered the answer, while a cue strong enough to change it was always verbalised. Two follow-ups also failed. The result is real but under-powered (n=10, one 4B model, one dataset), so I stopped rather than write it up. The harness is reusable and has 51 tests.
+
+### ARC-AGI-2 log
+
+Every experiment was preregistered before it ran, and rejected hypotheses remain in a claim ledger. Two symbolic-generator lines and the clean verifier line ended as frozen negative results; a coverage-first synthetic pipeline was adopted.
+
+[ratlab](https://github.com/Yatsuiii/ratlab) · [medgate](https://github.com/Yatsuiii/medgate) · [Resampling monitor](https://github.com/Yatsuiii/cot-resampling-monitor) · [ARC-AGI-2 log](https://github.com/Yatsuiii/arc-agi-2-2026-research)
+
+Stack: Python
+
 ## Achievements
 
       

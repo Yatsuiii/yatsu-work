@@ -26,3 +26,13 @@ cab487e3095fd082186c593839ebc6d157f89550e463a7c272e03d253320de29  hero.txt
 651ddf2db3e7c9255b43ef08105efcc732f6e700eb7adac02e21c4eb1389fad7  hero_s.txt
 6e8d981a0531aba2f1fe902b054f942f25662c610cba8caaf38ad75227c623f0  vessels.json
 ```
+
+## Restructure (2026-12-10, owner-approved text)
+
+The brain now has six lights instead of seven and the project cards were rewritten and regrouped. Changed: the card data
+(`STOPS` in `index.html`), a card layout that can hold several parts, the "seven" counts (corner counter, "Found x of 6",
+ride intro, ending card), the text view order, the intro paragraph, `index.md` and `llms.txt`. The vessel links in
+`vessels.json` point at lights by position in the card list, so the five links after the removed occipital light were shifted
+down by one and that vessel became a plain branch. Each remaining vessel tip still sits at exactly its light's coordinates.
+`vessels.json` is therefore no longer byte-identical to the Artifact's; its new sha256 is
+`18d79261c40cc2e63756f96d290ba6ea3702515699826d46e18952bba0ebf2d2`.
