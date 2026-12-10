@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yatsu (Raghav Sharma)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Yatsu (Raghav Sharma). Python engineer working on agent infrastructure. Fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.">
+<meta property="og:title" content="Yatsu (Raghav Sharma)">
+<meta property="og:url" content="https://yatsu.work/">
+<link rel="canonical" href="https://yatsu.work/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2302060b'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='22' fill='%23ffc46b'%3EY%3C/text%3E%3C/svg%3E">
+<meta property="og:description" content="Yatsu (Raghav Sharma), Python engineer working on agent infrastructure. Fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.">
+<meta property="og:type" content="website">
+<link rel="alternate" type="text/markdown" href="index.md" title="Markdown version">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Raghav Sharma","alternateName":"Yatsu","url":"https://yatsu.work/","jobTitle":"Python engineer, agent infrastructure","email":"mailto:battyrises@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"alumniOf":"Manipal University Jaipur","knowsAbout":["Python","Model Context Protocol","Agent2Agent protocol","Google Agent Development Kit","Vertex AI Memory Bank","LangGraph"],"sameAs":["https://github.com/Yatsuiii"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+[hidden]:not([hidden=until-found i]){display:none!important}
+/* One full-bleed WebGL stage. Type sits directly on the image, never in boxes. Single dark look: this is the inside of a body. */
+:root{
+  --void:#02060b; --fg:#f3e9e4; --muted:#a8948f;
+  --held:#ffc46b;  /* gold: the result held */
+  --lost:#8fc2ff;  /* cold blue: a baseline won */
+  --open:#e9dcd6;  /* partly / fixture */
+  --blood:#ff3b4f;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pl:max(28px,env(safe-area-inset-left,0px)); --pr:max(28px,env(safe-area-inset-right,0px));
+  --pb:env(safe-area-inset-bottom,0px); --pt:env(safe-area-inset-top,0px);
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font:400 15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:rgba(243,233,228,.35);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--held)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--held);outline-offset:3px}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.pad-l{left:var(--pl)} .pad-r{right:var(--pr)}
+
+/* ---------- surface ---------- */
+#hero{position:fixed;inset:0;pointer-events:none;transition:opacity .9s ease}
+#hero.gone{opacity:0}
+#hero .name{position:absolute;top:calc(34px + var(--pt));font:400 clamp(44px,7.2vw,104px)/.92 var(--serif);font-style:italic;letter-spacing:-.025em;margin:0;text-shadow:0 2px 40px rgba(6,2,4,.8)}
+#hero .col{position:absolute;top:calc(34px + var(--pt) + clamp(48px,7.6vw,108px))}
+#hero .line{max-width:28ch;font:400 clamp(16px,1.5vw,20px)/1.45 var(--serif);color:#e8d9d3;margin:14px 0 0}
+#hero .facts{position:absolute;bottom:calc(30px + var(--pb));font:400 11.5px/1.7 var(--mono);color:var(--muted);letter-spacing:.02em}
+#hero .facts b{color:var(--fg);font-weight:500}
+#hero .facts{max-width:46ch}
+#hero .role{margin:14px 0 10px;font:400 11.5px/1.6 var(--mono);color:var(--muted);letter-spacing:.03em;max-width:36ch}
+#hero .idx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:auto;font:400 12px/1 var(--mono)}
+#hero .idx button{padding:6px 0;color:var(--muted);display:flex;gap:10px;align-items:center}
+#hero .idx button:hover,#hero .idx button:focus-visible{color:var(--fg)}
+#hero .idx i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+#hero.gone,#hero.gone *{pointer-events:none!important}
+#enter{position:absolute;left:50%;bottom:calc(64px + var(--pb));transform:translateX(-50%);pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;gap:12px;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+#enter .ring{width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,196,107,.7);display:grid;place-items:center;position:relative}
+#enter .ring::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(255,196,107,.5);animation:ping 2.4s ease-out infinite}
+#enter .ring i{width:8px;height:8px;border-radius:50%;background:var(--held);box-shadow:0 0 18px 4px rgba(255,196,107,.6)}
+@keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+#hero .side{position:absolute;bottom:calc(30px + var(--pb));pointer-events:auto;font:400 12px/1.8 var(--mono);text-align:right;color:var(--muted)}
+#hero .side button{text-decoration:underline;text-underline-offset:3px;color:var(--fg)}
+
+/* ---------- inside ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s ease}
+#hud.on{opacity:1}
+#hud .pe{pointer-events:auto}
+#top{position:absolute;top:calc(22px + var(--pt));left:var(--pl);right:var(--pr);display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+#top .who{font:italic 400 22px/1 var(--serif);pointer-events:auto;white-space:nowrap}
+#top .ctl > *{white-space:nowrap}
+#top .ctl{display:flex;gap:18px;font:400 11.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em;pointer-events:auto}
+#top .ctl button:hover{color:var(--fg)}
+#count{position:absolute;top:calc(24px + var(--pt));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font:400 11.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+#count b{color:var(--fg);font-weight:500}
+#count .dots{display:flex;gap:7px}
+#count .d{width:7px;height:7px;border-radius:50%;border:1px solid rgba(243,233,228,.35);transition:background .6s,box-shadow .6s,border-color .6s}
+#count .d.f{background:var(--c);border-color:var(--c);box-shadow:0 0 10px var(--c)}
+#count.bump b{animation:bump .9s ease}
+@keyframes bump{30%{color:var(--held);text-shadow:0 0 14px var(--held)}}
+
+#read{position:absolute;left:var(--pl);bottom:calc(30px + var(--pb));font:400 11.5px/1.75 var(--mono);color:var(--muted);letter-spacing:.02em;transition:opacity .5s;text-shadow:0 1px 10px rgba(6,2,4,.9)}
+#read b{color:var(--fg);font-weight:500}
+#read .lit{color:var(--held)}
+#read .flow{color:#ff8a86}
+#mapw{position:absolute;right:var(--pr);bottom:calc(30px + var(--pb));display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#map{width:156px;height:170px;display:block;cursor:pointer}
+#glide{font:400 11.5px/1 var(--mono);letter-spacing:.04em;border:1px solid rgba(243,233,228,.32);padding:10px 14px;border-radius:999px;background:rgba(6,2,4,.35);white-space:nowrap}
+#glide:hover,#glide[aria-pressed="true"]{border-color:var(--held);color:var(--held)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(78px + var(--pb));font:400 11px/1.9 var(--mono);color:var(--muted);letter-spacing:.06em;text-align:center;pointer-events:none;transition:opacity 1s;max-width:min(620px,calc(100% - 420px))}
+#fork{position:absolute;left:50%;top:calc(64px + var(--pt));transform:translateX(-50%);font:400 11.5px/1.6 var(--mono);color:var(--muted);letter-spacing:.04em;text-align:center;opacity:0;transition:opacity .4s;white-space:nowrap;text-shadow:0 1px 10px rgba(6,2,4,1)}
+#fork.on{opacity:1}
+#fork b{color:var(--fg);font-weight:500}
+#fork .w{color:var(--held)}
+#hint kbd{font:500 10.5px/1 var(--mono);color:var(--fg);border:1px solid rgba(243,233,228,.3);border-radius:3px;padding:2px 5px}
+#intro{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;font:italic 400 clamp(26px,3.2vw,40px)/1.18 var(--serif);letter-spacing:-.01em;width:min(22ch,calc(100% - 48px));opacity:0;transition:opacity 1.4s ease;text-shadow:0 2px 30px rgba(6,2,4,.9);pointer-events:none}
+#intro.on{opacity:1}
+#intro small{display:block;font:400 11.5px/1.6 var(--mono);font-style:normal;color:var(--muted);letter-spacing:.06em;margin-top:16px}
+
+#inds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ind{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;font:400 10.5px/1 var(--mono);letter-spacing:.04em;color:var(--fg);white-space:nowrap;text-shadow:0 1px 8px rgba(6,2,4,1);will-change:transform;pointer-events:auto;cursor:pointer;padding:6px}
+.ind svg{width:11px;height:11px;flex:none;color:var(--c);overflow:visible}
+.ind .m{color:var(--muted)}
+.ind.hide{display:none}
+.ind.rt{flex-direction:row-reverse}
+
+#scrim{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s ease;background:linear-gradient(90deg,rgba(6,2,4,.9) 0,rgba(6,2,4,.74) 30%,rgba(6,2,4,.25) 48%,rgba(6,2,4,0) 62%)}
+#scrim.on{opacity:1}
+#card{position:fixed;left:var(--pl);bottom:calc(34px + var(--pb));width:min(470px,calc(100% - 56px));max-height:calc(100% - 150px);overflow:auto;
+  opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;pointer-events:none;text-shadow:0 1px 12px rgba(6,2,4,.9);user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#card.on{opacity:1;transform:none;pointer-events:auto}
+#card .x{position:sticky;top:0;float:right;font:400 11px/1 var(--mono);color:var(--muted);border:1px solid rgba(243,233,228,.25);border-radius:999px;padding:7px 11px;background:rgba(6,2,4,.6)}
+#card .x:hover{color:var(--fg);border-color:var(--fg)}
+#card .where{font:400 11.5px/1.5 var(--mono);color:var(--muted);letter-spacing:.03em}
+#card h2{font:400 44px/1 var(--serif);letter-spacing:-.02em;margin:10px 0 6px}
+#card .v{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+#card p{margin:0 0 12px;color:#eadcd6;font-size:14.5px}
+#card .limit{color:var(--muted);font-size:13.5px;padding-left:12px;border-left:1px solid currentColor}
+#card .limit b{color:var(--fg);font-weight:500}
+.fig{margin:14px 0;font:400 12px/1.6 var(--mono)}
+.fig .cap{color:var(--muted);margin-bottom:6px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.bar .t{height:3px;background:rgba(243,233,228,.12);position:relative}
+.bar .t b{position:absolute;inset:0 auto 0 0;background:rgba(243,233,228,.45)}
+.bar.me .t b{background:var(--c);box-shadow:0 0 10px var(--c)}
+.bar .w{color:var(--muted);overflow-wrap:anywhere} .bar.me .w{color:var(--fg)}
+.bar .n{font-variant-numeric:tabular-nums;text-align:right}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px}
+.kv span:nth-child(odd){color:var(--muted)} .kv span:nth-child(even){text-align:right}
+.kv .bad{color:var(--lost)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 12.5px/1.8 var(--mono);margin-top:4px}
+.stack{font:400 11.5px/1.5 var(--mono);color:var(--muted);margin-top:8px}
+.up{list-style:none;margin:6px 0 12px;padding:0;font-size:13.5px}
+.up li{padding:7px 0;border-top:1px solid rgba(243,233,228,.1)}
+.up code{font:500 12px/1.4 var(--mono)}
+
+#done{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(30ch,calc(100% - 48px));text-align:center;opacity:0;pointer-events:none;transition:opacity 1s ease,transform 1s ease;text-shadow:0 2px 30px rgba(6,2,4,.95)}
+#done.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+#done h3{font:italic 400 clamp(28px,3.4vw,42px)/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.01em}
+#done p{font:400 16px/1.5 var(--serif);color:#e8d9d3;margin:0 0 18px}
+#done .links{justify-content:center}
+#done .x{margin-top:18px;font:400 11px/1 var(--mono);color:var(--muted);border:1px solid rgba(243,233,228,.25);border-radius:999px;padding:8px 12px}
+
+#joy{position:absolute;left:var(--pl);bottom:calc(30px + var(--pb));width:124px;height:124px;border-radius:50%;border:1px solid rgba(243,233,228,.22);background:radial-gradient(rgba(6,2,4,.25),rgba(6,2,4,.05));display:none;touch-action:none}
+#joy b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,59,79,.18);border:1px solid rgba(255,120,120,.6);box-shadow:0 0 18px rgba(255,59,79,.35)}
+#joy span{position:absolute;left:0;right:0;top:-22px;text-align:center;font:400 10.5px/1 var(--mono);color:var(--muted);letter-spacing:.06em}
+
+#fade{position:fixed;inset:0;background:#140306;opacity:0;pointer-events:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:400 11px/1 var(--mono);color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+
+/* ---------- plain text version ---------- */
+#text{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--void);user-select:text;-webkit-user-select:text;touch-action:auto;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:calc(30px + var(--pt)) 60px}
+#text .w{max-width:660px;margin:0 auto}
+#text h1{font:italic 400 48px/1 var(--serif);margin:0;letter-spacing:-.02em}
+#text h1 .full{display:block;font:400 16px/1.4 var(--mono);font-style:normal;letter-spacing:.04em;color:var(--muted);margin-top:8px}
+#text .lede{font:400 19px/1.5 var(--serif);margin:16px 0 0;color:#eadcd6}
+#text h2{font:400 30px/1.1 var(--serif);margin:44px 0 4px}
+#text .v{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+#text p{color:#eadcd6}
+#text .limit{color:var(--muted);padding-left:12px;border-left:1px solid currentColor}
+#text .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+#text .back{font:400 12px/1 var(--mono);border:1px solid rgba(243,233,228,.3);padding:9px 12px;border-radius:2px}
+#text .grp{font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:64px 0 -20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12)}#text .rec{margin-top:30px;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}#text .rec h3{font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}#text .rec p{margin:0 0 6px}
+#text .contact{font:400 13px/1.8 var(--mono);margin-top:18px}
+.sel{user-select:all;-webkit-user-select:all}
+
+@media (max-width:1100px){#hint{max-width:min(440px,calc(100% - 400px))}}
+@media (max-width:820px){
+  :root{--pl:max(18px,env(safe-area-inset-left,0px));--pr:max(18px,env(safe-area-inset-right,0px))}
+  #hero .line{max-width:22ch}
+  #hero .facts{font-size:10.5px;line-height:1.55;max-width:none;right:var(--pr);bottom:calc(14px + var(--pb))}
+  #hero .facts .long{display:none}
+  #hero .idx{font-size:11.5px;text-shadow:0 1px 10px rgba(6,2,4,1)}
+  #hero .idx button{padding:5px 0}
+  #surface2{display:none}
+  #top .ctl{gap:14px}
+  #hero .side{text-align:left;right:auto;left:var(--pl);bottom:calc(62px + var(--pb))}
+  #enter{bottom:calc(118px + var(--pb))}
+  #top .who{font-size:19px}
+  #count{top:calc(58px + var(--pt));left:var(--pl);transform:none}
+  #read{top:calc(84px + var(--pt));bottom:auto;font-size:10.5px;line-height:1.6;max-width:calc(100% - 40px)}
+  #map{width:104px;height:114px}
+  #mapw{gap:10px}
+  #hint{display:none}
+  #card{left:0;right:0;width:auto;bottom:0;max-height:62vh;max-height:62svh;padding:18px var(--pr) calc(18px + var(--pb)) var(--pl);background:linear-gradient(rgba(6,2,4,0),rgba(6,2,4,.86) 40px,rgba(6,2,4,.94))}
+  #scrim{background:linear-gradient(180deg,rgba(6,2,4,0) 0,rgba(6,2,4,0) 30%,rgba(6,2,4,.6) 60%,rgba(6,2,4,.9) 100%)}
+  #card h2{font-size:34px}
+  .kv{grid-template-columns:minmax(0,1fr);gap:0}
+  .kv span:nth-child(even){text-align:left;margin-bottom:6px}
+  #intro{top:38%}
+}
+@media (max-height:500px){#card{max-height:88vh;max-height:88svh}#count{top:8px}}
+body.touch #glide .k{display:none}
+@media (max-width:820px){#fork{top:auto;bottom:calc(150px + var(--pb));white-space:normal;width:calc(100% - 36px)}}
+body.touch #hint{display:none}
+@media (max-width:820px){body.carded #joy,body.carded #mapw{opacity:0;pointer-events:none}}
+body.carded #joy{opacity:0;pointer-events:none}
+#card .nx{font:500 12px/1 var(--mono);color:var(--held);border:1px solid rgba(255,196,107,.5);border-radius:999px;padding:9px 13px;margin-top:14px}
+body.intro #inds{opacity:0}
+#inds{transition:opacity .8s}
+@media (prefers-reduced-motion: reduce){#enter .ring::after{animation:none}}
+
+/* hologram hero: the brain is the page */
+#hero .tag{position:absolute;top:calc(26px + var(--pt));font:500 12px/1.5 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#bfefff;text-shadow:0 0 14px rgba(70,190,255,.55)}
+#hero .tag span{display:block;font-weight:400;letter-spacing:.12em;color:rgba(160,220,255,.55);font-size:10.5px;margin-top:4px}
+#hero .side{top:calc(26px + var(--pt));bottom:auto!important;left:auto!important;right:var(--pr)!important;text-align:right!important;font:400 11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(160,220,255,.55)}
+#hero .side a,#hero .side button{color:#bfefff;text-decoration:none;text-transform:uppercase;letter-spacing:.12em}
+#hero .side a:hover,#hero .side button:hover{color:#fff;text-shadow:0 0 10px rgba(70,190,255,.8)}
+#enter{bottom:calc(30px + var(--pb))!important;gap:10px;color:rgba(190,240,255,.75);font:400 10.5px/1 var(--mono);letter-spacing:.24em;opacity:0;animation:hin 1s 2.2s ease forwards}
+#enter .chev{width:12px;height:12px;border-right:1px solid #9fe6ff;border-bottom:1px solid #9fe6ff;transform:rotate(45deg);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px) rotate(45deg)}}
+@keyframes hin{to{opacity:1}}
+body.touch #enter .lbl::after{content:""}
+#stage canvas{cursor:pointer}
+
+body.look-real{--void:#0a0a0b}
+body.look-real #hero .tag{color:#f1ece8;text-shadow:none}
+body.look-real #hero .tag span,body.look-real #hero .side{color:rgba(241,236,232,.5)}
+body.look-real #hero .side a,body.look-real #hero .side button{color:#f1ece8}
+body.look-real #enter{color:rgba(241,236,232,.7)}
+body.look-real #enter .chev{border-color:#f1ece8}
+@media (max-width:820px){#hero .tag span{max-width:52vw}#hero .tag{letter-spacing:.12em;max-width:calc(100% - 178px)}}
+#lookBtn{border:1px solid currentColor!important;padding:5px 9px!important;border-radius:999px;opacity:.85}
+
+#telem{position:absolute;bottom:calc(26px + var(--pb));font:400 10.5px/1.75 var(--mono);color:rgba(160,220,255,.7);letter-spacing:.08em;white-space:pre;text-shadow:0 0 10px rgba(70,190,255,.4)}
+#telem i{font-style:normal;color:rgba(160,220,255,.42)}
+#probe{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .15s}
+#probe.on{opacity:1}
+#probe::before{content:"";position:absolute;left:0;top:0;width:34px;height:1px;background:rgba(159,230,255,.8);transform-origin:0 0;transform:rotate(-40deg)}
+#probe b,#probe span{position:absolute;left:28px;white-space:nowrap;font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#dff7ff;text-shadow:0 0 12px rgba(70,190,255,.9)}
+#probe b,#probe span{background:rgba(2,10,20,.62);padding:2px 7px;border-left:1px solid rgba(159,230,255,.7)}
+#probe b{top:-46px}#probe span{top:-24px;font-weight:400;font-size:10px;color:rgba(160,220,255,.75)}
+#probe.left::before{transform:scaleX(-1) rotate(-40deg)}#probe.left b,#probe.left span{left:auto;right:28px}
+@media (max-width:820px){#telem{bottom:calc(64px + var(--pb));font-size:9.5px}#enter{bottom:calc(14px + var(--pb))!important}}
+html:not(.js) #stage,html:not(.js) #loading,html:not(.js) #hero,html:not(.js) #scrim,html:not(.js) #hud,html:not(.js) #card,html:not(.js) #done,html:not(.js) #fade,html:not(.js) #toBrain{display:none!important}
+html:not(.js) body{overflow:auto}html:not(.js) #text{position:static;display:block}
+</style>
+</head>
+<body>
+<!-- Brain surface derived from the MNI ICBM 2009a nonlinear symmetric template. Copyright (C) 1993-2009 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty. -->
+<script>document.documentElement.classList.add("js")</script>
+<div id="stage" aria-hidden="true"></div>
+<div id="loading">Loading</div>
+
+<div id="hero">
+  <div class="tag pad-l">Yatsu · Raghav Sharma<span>Python · agent infrastructure · MCP · A2A · ADK</span></div>
+  <nav class="side pad-r" aria-label="Links"><a href="https://github.com/Yatsuiii">GitHub</a> · <a href="mailto:battyrises@gmail.com">Email</a> · <button type="button" id="heroText">Text</button></nav>
+  <div id="telem" class="pad-l" aria-hidden="true"></div>
+  <div id="probe" aria-hidden="true"></div>
+  <button id="enter" type="button" aria-label="Go into the brain"><span class="chev"></span><span class="lbl">Drag to turn · scroll in to dive · click a signal to go straight there</span></button>
+</div>
+
+<div id="scrim"></div>
+<div id="hud" aria-hidden="true" inert>
+  <div id="inds"></div>
+  <div id="top"><button class="who" type="button" id="surface" title="Back to the surface (Esc)">Yatsu</button>
+    <div class="ctl"><button type="button" id="sound" aria-pressed="false">Sound off</button><button type="button" id="hudText">Text</button><a href="mailto:battyrises@gmail.com" style="color:inherit;text-decoration:none">Email</a><button type="button" id="surface2">Surface</button></div></div>
+  <div id="count" aria-live="polite"><span>Found <b id="nFound">0</b> of 7</span><span class="dots" id="dots"></span></div>
+  <div id="read"></div>
+  <div id="mapw" class="pe"><button type="button" id="glide" aria-pressed="false">Next lit region<span class="k"> · G</span></button><canvas id="map" aria-label="Map of the brain and its arteries seen from above. Click a light to ride to it."></canvas></div>
+  <div id="hint"></div>
+  <div id="fork" aria-live="polite"></div>
+  <div id="intro"></div>
+</div>
+<section id="card" role="region" aria-label="Project" inert></section>
+<section id="done" inert></section>
+<div id="fade"></div>
+
+<main id="text">
+  <div class="w">
+    <header class="top"><h1>Yatsu<small class="full">Raghav Sharma</small></h1><button class="back" type="button" id="toBrain">Back to the brain</button></header>
+    <p class="lede">I'm a Python engineer in Bengaluru working on agent infrastructure: the protocols and runtimes agents run on (MCP, A2A, Google ADK) and the parts around them, like memory, signing and coordination between agents. Most of my work so far is upstream, in Google ADK, the A2A Python SDK, agentrust's cMCP gateway and DataHub. After that come my own agent projects, then some evaluation work on brain models and reproducibility.</p>
+    <nav class="contact" aria-label="Contact"><a href="https://github.com/Yatsuiii">github.com/Yatsuiii</a><br><a href="mailto:battyrises@gmail.com">battyrises@gmail.com</a><br>Python · Google ADK · A2A · MCP / JSON-RPC · Vertex AI Memory Bank · LangGraph · OpenAI Agents SDK · CrewAI<br>Rust · Go · TypeScript · Docker · GitHub Actions · PyTorch</nav>
+    <div id="textBody"><h2>Open source</h2><p class="v" style="color:#ffc46b">17 PRs merged, plus 2 fixes landed in Google ADK</p><p>Fixes and features merged into agent infrastructure other people run: Google's Agent Development Kit, the A2A protocol SDK, agentrust's confidential MCP gateway, and DataHub.</p><ul class="up"><li><code>google/adk-python</code> · <a href="https://github.com/google/adk-python/commit/7099ce45">#6989 · commit 7099ce45</a><br>The A2A message and artifact converters dropped long-running tool ids, so a tool call waiting on human input looked finished. Landed on main through Google's internal merge.</li><li><code>google/adk-python</code> · <a href="https://github.com/google/adk-python/commit/3a37d7ac">#6947 · commit 3a37d7ac</a><br>VertexAiMemoryBankService.search_memory dropped custom_metadata on every read. Landed on main through Google's internal merge.</li><li><code>a2aproject/a2a-python</code> · <a href="https://github.com/a2aproject/a2a-python/pull/1366">#1366</a><br>When an agent's executor crashed, the client was still told the task was submitted. The server now records executor failures through the event consumer, so a failed task shows as failed. The in-memory store used in tests hid the race; the database store didn't.</li><li><code>agentrust-io/cmcp</code> · <a href="https://github.com/agentrust-io/cmcp/pull/779">#779 · #768</a><br>Opt-in sealed TRACE signing key on the TPM tier, and the operator token kept out of the gateway's attestation measurement.</li><li><code>agentrust-io/cmcp</code> · <a href="https://github.com/agentrust-io/cmcp/pull/544">#544 · #556 · #561 · #570</a><br>Hardened the JSON-RPC gate on both the gateway and the mock upstream, and capped string length in tool arguments.</li><li><code>agentrust-io/cmcp</code> · <a href="https://github.com/agentrust-io/cmcp/pulls?q=is%3Apr+is%3Amerged+author%3AYatsuiii">#574 · #606 · #634 · #661</a><br>Wrote the execution-correlation proposal and its first execution-state code, made sessions release their resources on every exit path, and wired session_state_path through config and startup.</li><li><code>datahub-project/datahub</code> · <a href="https://github.com/datahub-project/datahub/pull/18826">#18826 · #18900</a><br>Incident updates no longer wipe fields the caller didn't send, and raiseIncident can take a caller ID so retries are safe.</li><li><code>candelahq/candela</code> · <a href="https://github.com/candelahq/candela/pull/295">#295</a><br>Flags cost and latency spikes against a rolling baseline.</li><li><code>odysseus-dev/odysseus</code> · <a href="https://github.com/odysseus-dev/odysseus/pull/669">#669</a><br>Usernames are lowercased when the auth config loads.</li></ul><div class="links"><a href="https://github.com/search?q=author%3AYatsuiii+is%3Apr+is%3Amerged&amp;type=pullrequests">All my PRs</a><a href="https://github.com/agentrust-io/cmcp/pulls?q=is%3Apr+is%3Amerged+author%3AYatsuiii">cMCP list</a></div><div class="stack">Python · MCP / JSON-RPC · A2A · Google ADK · Vertex AI</div><h3 class="grp">Agent projects</h3><h2>Agent receipts</h2><p class="v" style="color:#ffc46b">Beats its baselines</p><p>A Python SDK that only uses the standard library. It wraps an agent's tool calls and writes a signed, chained record of each one, so someone else can check later, offline, what the agent did. It has adapters for an MCP client, LangGraph, the OpenAI Agents SDK and CrewAI.</p><div class="fig"><div class="cap">Frozen tampering cases caught, of 14</div><div class="bar me" style="--c:#ffc46b"><span class="w">agent-receipts</span><span class="t" role="img" aria-label="agent-receipts: 13 of 14"><b style="width:92.85714285714286%"></b></span><span class="n">13/14</span></div><div class="bar" style="--c:#ffc46b"><span class="w">unsigned hash chain</span><span class="t" role="img" aria-label="unsigned hash chain: 5 of 14"><b style="width:35.714285714285715%"></b></span><span class="n">5/14</span></div><div class="bar" style="--c:#ffc46b"><span class="w">plain JSONL log</span><span class="t" role="img" aria-label="plain JSONL log: 1 of 14"><b style="width:7.142857142857142%"></b></span><span class="n">1/14</span></div></div><p class="limit"><b>What it misses:</b> someone who holds the key and rewrites history. Anchoring to Rekor catches 10 of 11 frozen rewrite attacks (tested against a local stand-in for the log). It misses the one where every timestamp is moved and re-anchored. Catching that needs an online log search, which I haven't built. There is one live anchor so far, from a demo with a throwaway key: Rekor entry 4033359777. One of the hash chain's 5 catches comes from a flaw in my simulated attacker, so the fair count is 4.</p><div class="links"><a href="https://github.com/Yatsuiii/reproduction-receipts/blob/main/agent-receipts/README.md">README and cases</a></div><div class="stack">Python · Ed25519 · Rekor</div><h2>Custody</h2><p class="v" style="color:#e9dcd6">Fixture result</p><p>Keeps track of where each agent memory came from, on Vertex AI Memory Bank. If a source turns out to be bad, you remove only the memories that came from it and keep the rest.</p><div class="fig"><div class="cap">Incident demo</div><div class="kv"><span>memories the bad source touched</span><span class="">32 revoked</span><span>unrelated memories</span><span class="">575 kept</span></div></div><p class="limit"><b>Measured on a test setup I built, not a live system.</b> My fix to google/adk-python (<a href="https://github.com/google/adk-python/pull/6947">#6947</a>) landed upstream through Google's internal merge.</p><div class="links"><a href="https://github.com/Yatsuiii/reproduction-receipts/tree/main/custody">Custody</a></div><div class="stack">Python · Google ADK · Vertex AI</div><h2>Stalefence</h2><p class="v" style="color:#ffc46b">Better than no fencing, with a cost</p><p>When several AI agents work in one repo, one of them can act on files another just changed. Stalefence logs what each agent read and blocks its push if the target branch changed any of it. I based it on real incidents, found by reading 300 random issues out of 20,675 candidates on GitHub.</p><div class="fig"><div class="cap">Silently wrong actions in replay, all change rates pooled (lower is better)</div><div class="kv"><span>no fencing</span><span class="">187</span><span>with fencing</span><span class="">0</span><span>re-check everything read</span><span class="">0, 1.84× the false aborts</span></div></div><p class="limit"><b>The cost:</b> in a replay of τ-bench retail conversations the problem is rare, about 1 in 4,200 actions at a realistic change rate, and fencing causes about 31 unneeded re-plans for each one it catches. Re-checking everything the agent read also gets to 0, but with 1.84× the false aborts.</p><div class="links"><a href="https://github.com/Yatsuiii/reproduction-receipts/tree/main/stalefence">Stalefence</a></div><div class="stack">Python · git refs with compare-and-swap</div><h2>medgate</h2><p class="v" style="color:#8fc2ff">A rule script won</p><p>An agent (Nemotron 3 Super on Nebius Token Factory) reads a hospital unit's protocol and drafts FHIR orders, with citations, from each new lab result. Nothing is written until a clinician approves it. Synthetic data only.</p><div class="fig"><div class="cap">Graded runs</div><div class="kv"><span>agent correct</span><span class="">23 of 27</span><span>hand-coded rule script</span><span class="bad">more accurate</span></div></div><p class="limit"><b>A simple hand-written rule script is more accurate than the agent.</b></p><div class="links"><a href="https://github.com/Yatsuiii/medgate">Repo</a></div><div class="stack">Python · FHIR · Nemotron</div><h3 class="grp">Evaluation and neuro</h3><h2>StillHere</h2><p class="v" style="color:#ffc46b">Primary held, secondary failed</p><p>Meta's TRIBE v2 predicts what a healthy listener's brain does during a story. I tested that prediction against real fMRI from people who heard the same story. About 20 tests, each one labelled preregistered, held out or exploratory.</p><div class="fig"><div class="cap">Narratives notthefall · 22 real listeners</div><div class="kv"><span>intact vs shuffled (primary)</span><span class="">p = 0.00516</span><span>coarser scramble (secondary)</span><span class="bad">p = 0.0735, failed</span></div></div><p class="limit"><b>The second preregistered test failed.</b> Public data from healthy volunteers only. TRIBE v2 is CC BY-NC, so it isn't bundled, and StillHere is for research use only.</p><div class="links"><a href="https://github.com/Yatsuiii/stillhere">Repo</a><a href="https://github.com/Yatsuiii/stillhere/blob/main/results/d20_notthefall.json">Result file</a><a href="https://github.com/Yatsuiii/stillhere/blob/main/PREREG.md">Protocol</a></div><div class="stack">Python · nilearn · TRIBE v2</div><h2>Reproduction receipts</h2><p class="v" style="color:#e9dcd6">Partly reproduced</p><p>I rerun other people's published code from a clean checkout and write down the commit, the commands, anything I had to change, and every run that failed. The first one was Pingouin's ANOVA example. A fresh GitHub Windows runner got F = 5.2436557497, p = 0.0232003262, and the CSV matched my local run byte for byte.</p><div class="fig"><div class="cap">Journal replication packages, re-run unasked</div><div class="kv"><span>REStud 2026, Tables 7 and 8</span><span class="">16 of 16 cells match</span><span>Econometrica 2020</span><span class="">byte-identical after one compile fix</span><span>IJOC 2026</span><span class="">3 of 6 scripts ran; all cells match</span><span>JPE, Cattaneo et al.</span><span class="">2 of 5 exact, 3 off by 1 or 2 in 1,000</span><span>EctJ, Assemblage VAR</span><span class="bad">89 of 1,267 differ</span></div></div><p class="limit"><b>Not everything matched.</b> Pingouin is a library example, not a paper. In one Econometrics Journal package 89 of 1,267 numbers differ, and one JPE rerun hasn't finished. No journal has paid me for a check.</p><div class="links"><a href="https://github.com/Yatsuiii/reproduction-receipts/blob/main/pingouin/RECEIPT.md">Pingouin receipt</a><a href="https://github.com/Yatsuiii/reproduction-receipts/actions/runs/42859691077">CI run</a><a href="https://github.com/Yatsuiii/reproduction-receipts/blob/main/restud-renner-scheidegger/RECEIPT.md">REStud receipt</a><a href="https://github.com/Yatsuiii/reproduction-receipts/pull/18">Three more</a><a href="https://github.com/Yatsuiii/reproduction-receipts/pull/14">IJOC</a><a href="https://github.com/Yatsuiii/reproduction-receipts/blob/main/INDEPENDENT_CHECK.md">Check it yourself</a></div><div class="stack">Python · R · gretl · GitHub Actions</div></div>
+    <div class="rec" id="record">
+      <h3>Achievements</h3>
+      <p>1st place, Fine-Tuning Track, lablab.ai AMD Developer Hackathon 2026, with BrainConnect-ASD, a brain-connectivity fMRI model. <a href="https://github.com/Yatsuiii/Brain-Connectivity-GCN">Repo</a>. Later I tested it against logistic regression, which did just as well.</p>
+      <h3>Work</h3>
+      <p><b>Software Development Intern</b>, Devyutt Softeck Ltd., Jaipur · Mar–Jul 2025. Built FastAPI endpoints for a client reporting workflow, from schema design through deployment.</p>
+      <p><b>Technical Team Lead</b> (student leadership), Manipal University Jaipur · Jun 2022–Aug 2023. Led 3+ student teams delivering college-level software projects.</p>
+      <h3>Education</h3>
+      <p><b>B.Tech, Computer Science and Engineering</b>, Manipal University Jaipur · 2021–2025.</p>
+      <h3>Certifications</h3>
+      <p>AWS Academy Graduate: Cloud Foundations, and Cloud Security Foundations.</p>
+      <h3>Earlier work, before agents</h3>
+      <p><b>Traffic flow prediction.</b> A graph neural network in PyTorch (PyG-Temporal), benchmarked against HA, ARIMA, FC-LSTM and GCGRU at 15, 30 and 45 minutes ahead. Served with FastAPI and Docker.</p>
+    </div>
+    <p class="lede" style="font-size:14px;margin-top:48px;color:var(--muted)">About the brain: the opening one is FreeSurfer's fsaverage surface (Fischl et al., Human Brain Mapping 1999), loaded from TemplateFlow. The cerebellum, brainstem and the brain you ride through are the ICBM 2009a nonlinear symmetric template, an average of 152 adult MRI scans (© 1993-2009 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University; Fonov et al., NeuroImage 2011 and 2009), loaded with nilearn. I generated the arteries myself from a simplified circle of Willis, so they are not traced from real anatomy. The lights mark my projects, not brain activity.</p>
+  </div>
+</main>
+<script>if(location.hash!=="#text")document.getElementById("text").hidden=true</script>
+
+<script>
+/* ============ Content: each claim fact-checked against GitHub on 26 Nov 2026 ============ */
+const RR="https://github.com/Yatsuiii/reproduction-receipts", SH="https://github.com/Yatsuiii/stillhere";
+const STOPS=[
+ {id:"stillhere",name:"StillHere",where:"Superior temporal gyrus · where speech is heard",status:"held",verdict:"Primary held, secondary failed",
+  what:"Meta's TRIBE v2 predicts what a healthy listener's brain does during a story. I tested that prediction against real fMRI from people who heard the same story. About 20 tests, each one labelled preregistered, held out or exploratory.",
+  fig:{cap:"Narratives notthefall · 22 real listeners",kv:[["intact vs shuffled (primary)","p = 0.00516"],["coarser scramble (secondary)","p = 0.0735, failed","bad"]]},
+  limit:"<b>The second preregistered test failed.</b> Public data from healthy volunteers only. TRIBE v2 is CC BY-NC, so it isn't bundled, and StillHere is for research use only.",
+  links:[["Repo",SH],["Result file",SH+"/blob/main/results/d20_notthefall.json"],["Protocol",SH+"/blob/main/PREREG.md"]],stack:"Python · nilearn · TRIBE v2"},
+ {id:"receipts",name:"Reproduction receipts",where:"Occipital pole · visual cortex",status:"open",verdict:"Partly reproduced",
+  what:"I rerun other people's published code from a clean checkout and write down the commit, the commands, anything I had to change, and every run that failed. The first one was Pingouin's ANOVA example. A fresh GitHub Windows runner got F = 5.2436557497, p = 0.0232003262, and the CSV matched my local run byte for byte.",
+  fig:{cap:"Journal replication packages, re-run unasked",kv:[["REStud 2026, Tables 7 and 8","16 of 16 cells match"],["Econometrica 2020","byte-identical after one compile fix"],["IJOC 2026","3 of 6 scripts ran; all cells match"],["JPE, Cattaneo et al.","2 of 5 exact, 3 off by 1 or 2 in 1,000"],["EctJ, Assemblage VAR","89 of 1,267 differ","bad"]]},
+  limit:"<b>Not everything matched.</b> Pingouin is a library example, not a paper. In one Econometrics Journal package 89 of 1,267 numbers differ, and one JPE rerun hasn't finished. No journal has paid me for a check.",
+  links:[["Pingouin receipt",RR+"/blob/main/pingouin/RECEIPT.md"],["CI run",RR+"/actions/runs/42859691077"],["REStud receipt",RR+"/blob/main/restud-renner-scheidegger/RECEIPT.md"],["Three more",RR+"/pull/18"],["IJOC",RR+"/pull/14"],["Check it yourself",RR+"/blob/main/INDEPENDENT_CHECK.md"]],stack:"Python · R · gretl · GitHub Actions"},
+ {id:"agentreceipts",name:"Agent receipts",where:"Precentral gyrus · motor cortex",status:"held",verdict:"Beats its baselines",
+  what:"A Python SDK that only uses the standard library. It wraps an agent's tool calls and writes a signed, chained record of each one, so someone else can check later, offline, what the agent did. It has adapters for an MCP client, LangGraph, the OpenAI Agents SDK and CrewAI.",
+  fig:{cap:"Frozen tampering cases caught, of 14",bars:[["agent-receipts",13,14,1],["unsigned hash chain",5,14],["plain JSONL log",1,14]]},
+  limit:"<b>What it misses:</b> someone who holds the key and rewrites history. Anchoring to Rekor catches 10 of 11 frozen rewrite attacks (tested against a local stand-in for the log). It misses the one where every timestamp is moved and re-anchored. Catching that needs an online log search, which I haven't built. There is one live anchor so far, from a demo with a throwaway key: Rekor entry 4033359777. One of the hash chain's 5 catches comes from a flaw in my simulated attacker, so the fair count is 4.",
+  links:[["README and cases",RR+"/blob/main/agent-receipts/README.md"]],stack:"Python · Ed25519 · Rekor"},
+ {id:"stalefence",name:"Stalefence",where:"Dorsolateral prefrontal cortex · planning",status:"held",verdict:"Better than no fencing, with a cost",
+  what:"When several AI agents work in one repo, one of them can act on files another just changed. Stalefence logs what each agent read and blocks its push if the target branch changed any of it. I based it on real incidents, found by reading 300 random issues out of 20,675 candidates on GitHub.",
+  fig:{cap:"Silently wrong actions in replay, all change rates pooled (lower is better)",kv:[["no fencing","187"],["with fencing","0"],["re-check everything read","0, 1.84× the false aborts"]]},
+  limit:"<b>The cost:</b> in a replay of τ-bench retail conversations the problem is rare, about 1 in 4,200 actions at a realistic change rate, and fencing causes about 31 unneeded re-plans for each one it catches. Re-checking everything the agent read also gets to 0, but with 1.84× the false aborts.",
+  links:[["Stalefence",RR+"/tree/main/stalefence"]],stack:"Python · git refs with compare-and-swap"},
+ {id:"custody",name:"Custody",where:"Parahippocampal gyrus · near the memory system",status:"open",verdict:"Fixture result",
+  what:"Keeps track of where each agent memory came from, on Vertex AI Memory Bank. If a source turns out to be bad, you remove only the memories that came from it and keep the rest.",
+  fig:{cap:"Incident demo",kv:[["memories the bad source touched","32 revoked"],["unrelated memories","575 kept"]]},
+  limit:"<b>Measured on a test setup I built, not a live system.</b> My fix to google/adk-python (<a href=\"https://github.com/google/adk-python/pull/6947\">#6947</a>) landed upstream through Google's internal merge.",
+  links:[["Custody",RR+"/tree/main/custody"]],stack:"Python · Google ADK · Vertex AI"},
+ {id:"medgate",name:"medgate",where:"Supramarginal gyrus",status:"lost",verdict:"A rule script won",
+  what:"An agent (Nemotron 3 Super on Nebius Token Factory) reads a hospital unit's protocol and drafts FHIR orders, with citations, from each new lab result. Nothing is written until a clinician approves it. Synthetic data only.",
+  fig:{cap:"Graded runs",kv:[["agent correct","23 of 27"],["hand-coded rule script","more accurate","bad"]]},
+  limit:"<b>A simple hand-written rule script is more accurate than the agent.</b>",
+  links:[["Repo","https://github.com/Yatsuiii/medgate"]],stack:"Python · FHIR · Nemotron"},
+ {id:"upstream",name:"Open source",where:"Frontal pole",status:"held",verdict:"17 PRs merged, plus 2 fixes landed in Google ADK",
+  what:"Fixes and features merged into agent infrastructure other people run: Google's Agent Development Kit, the A2A protocol SDK, agentrust's confidential MCP gateway, and DataHub.",
+  up:[["google/adk-python","#6989 · commit 7099ce45","The A2A message and artifact converters dropped long-running tool ids, so a tool call waiting on human input looked finished. Landed on main through Google's internal merge.","https://github.com/google/adk-python/commit/7099ce45"],
+      ["google/adk-python","#6947 · commit 3a37d7ac","VertexAiMemoryBankService.search_memory dropped custom_metadata on every read. Landed on main through Google's internal merge.","https://github.com/google/adk-python/commit/3a37d7ac"],
+      ["a2aproject/a2a-python","#1366","When an agent's executor crashed, the client was still told the task was submitted. The server now records executor failures through the event consumer, so a failed task shows as failed. The in-memory store used in tests hid the race; the database store didn't.","https://github.com/a2aproject/a2a-python/pull/1366"],
+      ["agentrust-io/cmcp","#779 · #768","Opt-in sealed TRACE signing key on the TPM tier, and the operator token kept out of the gateway's attestation measurement.","https://github.com/agentrust-io/cmcp/pull/779"],
+      ["agentrust-io/cmcp","#544 · #556 · #561 · #570","Hardened the JSON-RPC gate on both the gateway and the mock upstream, and capped string length in tool arguments.","https://github.com/agentrust-io/cmcp/pull/544"],
+      ["agentrust-io/cmcp","#574 · #606 · #634 · #661","Wrote the execution-correlation proposal and its first execution-state code, made sessions release their resources on every exit path, and wired session_state_path through config and startup.","https://github.com/agentrust-io/cmcp/pulls?q=is%3Apr+is%3Amerged+author%3AYatsuiii"],
+      ["datahub-project/datahub","#18826 · #18900","Incident updates no longer wipe fields the caller didn't send, and raiseIncident can take a caller ID so retries are safe.","https://github.com/datahub-project/datahub/pull/18826"],
+      ["candelahq/candela","#295","Flags cost and latency spikes against a rolling baseline.","https://github.com/candelahq/candela/pull/295"],
+      ["odysseus-dev/odysseus","#669","Usernames are lowercased when the auth config loads.","https://github.com/odysseus-dev/odysseus/pull/669"]],
+  limit:"",links:[["All my PRs","https://github.com/search?q=author%3AYatsuiii+is%3Apr+is%3Amerged&type=pullrequests"],["cMCP list","https://github.com/agentrust-io/cmcp/pulls?q=is%3Apr+is%3Amerged+author%3AYatsuiii"]],stack:"Python · MCP / JSON-RPC · A2A · Google ADK · Vertex AI"}
+];
+const COLORS={held:"#ffc46b",lost:"#8fc2ff",open:"#e9dcd6"};
+const $=s=>document.querySelector(s);
+function figHTML(f,c){let h=`<div class="fig"><div class="cap">${f.cap}</div>`;
+  if(f.bars)h+=f.bars.map(([w,v,m,me])=>`<div class="bar${me?" me":""}" style="--c:${c}"><span class="w">${w}</span><span class="t" role="img" aria-label="${w}: ${m===187?v:v+" of "+m}"><b style="width:${v/m*100}%"></b></span><span class="n">${m===187?v:v+"/"+m}</span></div>`).join("");
+  if(f.kv)h+=`<div class="kv">`+f.kv.map(([k,v,cl])=>`<span>${k}</span><span class="${cl||""}">${v}</span>`).join("")+`</div>`;
+  return h+`</div>`;}
+function bodyHTML(s){const c=COLORS[s.status];let h=`<p>${s.what}</p>`;if(s.fig)h+=figHTML(s.fig,c);
+  if(s.up)h+=`<ul class="up">`+s.up.map(([r,n,d,u])=>`<li><code>${r}</code> · <a href="${u}">${n}</a><br>${d}</li>`).join("")+`</ul>`;
+  if(s.limit)h+=`<p class="limit">${s.limit}</p>`;h+=`<div class="links">${s.links.map(([t,u])=>`<a href="${u}">${t}</a>`).join("")}</div><div class="stack">${s.stack}</div>`;return h;}
+function cardHTML(i){const s=STOPS[i],c=COLORS[s.status];
+  return `<button class="x" type="button" data-close>Close</button><div class="where">Placed at · ${s.where}</div><h2>${s.name}</h2><p class="v" style="color:${c}">${s.verdict}</p>`+bodyHTML(s)+`<button class="nx" type="button" data-next>Next lit region →</button>`;}
+{const byId=Object.fromEntries(STOPS.map(s=>[s.id,s])),one=s=>`<h2>${s.name}</h2><p class="v" style="color:${COLORS[s.status]}">${s.verdict}</p>`+bodyHTML(s);
+ $("#textBody").innerHTML=one(byId.upstream)+`<h3 class="grp">Agent projects</h3>`+["agentreceipts","custody","stalefence","medgate"].map(k=>one(byId[k])).join("")+`<h3 class="grp">Evaluation and neuro</h3>`+["stillhere","receipts"].map(k=>one(byId[k])).join("");}
+let glOK=false;
+function showText(on){$("#text").hidden=!on;$("#toBrain").hidden=!glOK;if(on&&window.__pause)window.__pause();
+  if(on&&location.hash!=="#text")history.pushState(null,"","#text");if(!on&&location.hash==="#text"){history.replaceState(null,"",location.pathname+location.search);}}
+$("#toBrain").onclick=()=>showText(false);$("#heroText").onclick=()=>showText(true);$("#hudText").onclick=()=>showText(true);
+addEventListener("hashchange",()=>showText(location.hash==="#text"||!glOK));addEventListener("popstate",()=>showText(location.hash==="#text"||!glOK));
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(async function(){
+const fail=()=>{const l=$("#loading");if(l)l.remove();showText(true);};
+if(typeof THREE==="undefined"||!THREE.EffectComposer||!THREE.UnrealBloomPass||typeof DecompressionStream==="undefined"){fail();return;}
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});}catch(e){fail();return;}
+let VJ,hbuf=null,buf=null,brainReady=false,brainP=null;
+const unpack=async r=>{const t=atob((await r.text()).trim());const u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);
+  return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();};
+// the opening hologram needs only its own surface and the vessel map; the brain you ride through loads afterwards
+const loadBrain=()=>brainP||(brainP=fetch("brain.txt").then(r=>{if(!r.ok)throw 0;return unpack(r);}));
+const smallLoad=Math.min(innerWidth,innerHeight)<700||matchMedia("(pointer: coarse)").matches;
+try{const [r2,r3]=await Promise.all([fetch("vessels.json"),fetch(smallLoad?"hero_s.txt":"hero.txt").catch(()=>null)]);if(!r2.ok)throw 0;
+  VJ=await r2.json();if(r3&&r3.ok){try{hbuf=await unpack(r3);}catch(e){hbuf=null;}}
+  if(!hbuf)buf=await loadBrain();}catch(e){fail();return;}
+glOK=true;if(location.hash==="#text")showText(true);
+
+const touch=matchMedia("(pointer: coarse)").matches;
+const small=Math.min(innerWidth,innerHeight)<700||touch;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(touch){document.body.classList.add("touch");const l=document.querySelector("#enter .lbl");if(l)l.textContent="Pinch in to dive · tap a signal";}
+renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:1.75));
+renderer.setClearColor(0x02060b,1);
+$("#stage").appendChild(renderer.domElement);
+renderer.domElement.tabIndex=-1;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const now=()=>performance.now()/1000;
+
+/* ---------------- shared GLSL ---------------- */
+const NOISE=`
+float hash3(vec3 p){p=fract(p*0.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vnoise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}`;
+
+/* ---------------- the brain: ICBM 2009a grey+white matter surface ---------------- */
+// MNI (x,y,z) -> scene (x, z, -y), centred on the ICBM brain's bounding box (fixed, so the hero can draw before that brain loads)
+const C=V3(0.25167,5.61,16.17667),BH=V3(72.11167,76.79,90.33);
+let nV=0,nF=0,pos=new Float32Array(0),cav=new Float32Array(0),faces=new Uint32Array(0);
+const brainGeo=new THREE.BufferGeometry();
+function fillBrain(buf){if(brainReady)return;const dv=new DataView(buf);nV=dv.getUint32(0,true);nF=dv.getUint32(4,true);let o=8;
+  const qv=new Int16Array(buf.slice(o,o+nV*6));o+=nV*6;const c0=new Uint8Array(buf,o,nV);o+=nV;const c1=new Uint8Array(buf,o,nV);o+=nV;const pb=new Uint8Array(buf,o,nV);o+=nV;o+=(4-o%4)%4;
+  faces=new Uint32Array(buf.slice(o,o+nF*12));pos=new Float32Array(nV*3);cav=new Float32Array(nV*2);const prt=new Float32Array(nV);
+  for(let i=0;i<nV;i++){pos[i*3]=qv[i*3]/300-C.x;pos[i*3+1]=qv[i*3+2]/300-C.y;pos[i*3+2]=-qv[i*3+1]/300-C.z;cav[i*2]=.2+c0[i]/255*.8;cav[i*2+1]=.2+c1[i]/255*.8;prt[i]=pb[i]===255?2:pb[i]/200;}
+  brainGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));brainGeo.setAttribute("aCav",new THREE.BufferAttribute(cav,2));brainGeo.setAttribute("aPart",new THREE.BufferAttribute(prt,1));
+  brainGeo.setIndex(new THREE.BufferAttribute(faces,1));brainGeo.computeVertexNormals();brainReady=true;}
+if(buf)fillBrain(buf);
+const s2w=a=>V3(a[0]-C.x,a[1]-C.y,a[2]-C.z);// scene coords from vessels.json
+const mniToW=(x,y,z)=>V3(x-C.x,z-C.y,-y-C.z),wToMni=p=>[p.x+C.x,-(p.z+C.z),p.y+C.y];
+
+/* ---------------- projects: where their vessels dive in ---------------- */
+const NR=STOPS.length;
+const REG=STOPS.map((s,i)=>{const pj=VJ.proj.find(p=>p.id===s.id);return{i,s,at:s2w(pj.at),surf:s2w(pj.surf),found:false,col:new THREE.Color(COLORS[s.status]),seg:-1};});
+const UNFOUND=new THREE.Color("#f4ece2");
+const uRegP={value:REG.map(r=>r.surf.clone())},uRegC={value:REG.map(()=>V3(UNFOUND.r,UNFOUND.g,UNFOUND.b))},uRegK={value:REG.map(()=>0)};
+
+const BRAIN_VS=`attribute vec2 aCav;attribute float aPart;varying vec3 vN;varying vec3 vW;varying vec2 vC;varying float vP;
+ void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=aCav;vP=aPart;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const BRAIN_FS=NOISE+`uniform float uTime,uBeat,uInside,uOpacity,uNear;uniform vec3 uLamp;uniform vec3 uRegP[${NR}];uniform vec3 uRegC[${NR}];uniform float uRegK[${NR}];
+ varying vec3 vN;varying vec3 vW;varying vec2 vC;varying float vP;
+ vec3 bumpN(vec3 N,float h){vec3 dpdx=dFdx(vW),dpdy=dFdy(vW);float dhx=dFdx(h),dhy=dFdy(h);vec3 r1=cross(dpdy,N),r2=cross(N,dpdx);float det=dot(dpdx,r1);vec3 grad=sign(det)*(dhx*r1+dhy*r2);return normalize(abs(det)*N-grad);}
+ void main(){if(uInside>.5&&length(cameraPosition-vW)<uNear)discard;vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);if(!gl_FrontFacing)N=-N;
+  float cb=clamp(vP,0.,1.)*step(vP,1.5);
+  float h=vnoise(vW*.9)*.22+vnoise(vW*1.6)*.06;
+  vec3 cc=vec3(0.,-36.,22.);float fr0=length(vW-cc)*2.2;float fol=sin(fr0+vnoise(vW*.4)*3.);fol*=1.-smoothstep(.6,1.6,fwidth(fr0));h+=cb*fol*.45;
+  N=bumpN(N,h*.6);
+  float sulc=clamp(smoothstep(.42,.9,vC.x)*.75+smoothstep(.45,.95,vC.y)*.45,0.,1.);
+  vec3 alb=mix(vec3(.78,.64,.62),vec3(.30,.12,.14),sulc);alb=mix(alb,vec3(.62,.44,.43),cb*.5);alb*=.92+.16*vnoise(vW*.35);
+  // capillary blush: fine red mottling a fresh brain has
+  alb=mix(alb,vec3(.7,.28,.28),smoothstep(.55,.85,vnoise(vW*1.7))*.14);alb=mix(alb,vec3(.62,.2,.22),smoothstep(.6,.9,vnoise(vW*5.3))*.08);
+  float ao=1.-sulc*.75;vec3 H;
+  // studio light (surface view)
+  vec3 L1=normalize(vec3(.5,.8,.6)),L2=normalize(vec3(-.7,.2,-.4));
+  float w1=max(0.,(dot(N,L1)+.35)/1.35),w2=max(0.,(dot(N,L2)+.3)/1.3);
+  vec3 cS=alb*(vec3(1.,.95,.9)*w1*1.05+vec3(.5,.55,.7)*w2*.35+vec3(.25,.15,.15)*.4)*ao;
+  H=normalize(L1+V);float nh=max(0.,dot(N,H));cS+=vec3(1.,.96,.92)*(pow(nh,220.)*.45+pow(nh,18.)*.05)*(1.-sulc);
+  cS+=vec3(.9,.5,.45)*pow(1.-max(0.,dot(N,V)),3.)*.15*ao;
+  // inside: the only light is the cell's own glow, plus the lit regions
+  vec3 Ld=uLamp-vW;float dl=length(Ld);Ld/=dl;float att=1./(1.+dl*dl*.07);
+  float wl=max(0.,(dot(N,Ld)+.4)/1.4);
+  // inside, the tissue is the same hologram seen up close: cyan, lit by the cell, with fold lines
+  float fl2=abs(fract(sulc*6.)-.5);float isoI=1.-smoothstep(.04,.04+fwidth(sulc*6.)*1.5,.5-fl2);
+  vec3 cI=vec3(.05,.42,.75)*(wl*att*1.1+.05)*ao+vec3(.2,.8,1.)*(pow(1.-abs(dot(N,V)),2.5)*.18+isoI*.12)*(.3+att);
+  H=normalize(Ld+V);cI+=vec3(.6,.95,1.)*pow(max(0.,dot(N,H)),60.)*(1.-sulc)*att*.3;
+  vec3 c=mix(cS,cI,uInside);
+  // lit regions: the tissue itself glows, and fires
+  for(int i=0;i<${NR};i++){float dr=length(vW-uRegP[i]);float g=smoothstep(22.,5.,dr)*uRegK[i];
+    if(g>0.){float fire=smoothstep(.45,.8,fbm(vW*.22+vec3(0.,uTime*.4,uTime*.13)));c+=uRegC[i]*g*(.10+.75*fire+.15*uBeat)*(.55+.45*(1.-sulc));}}
+  float fog=mix(1.,exp(-length(cameraPosition-vW)*.018),uInside);
+  c=mix(vec3(.004,.016,.03),c,fog);
+  gl_FragColor=vec4(pow(c,vec3(1./1.1)),uOpacity);}`;
+const U={uTime:{value:0},uBeat:{value:0}};
+const lamp={value:V3(0,0,0)};const uNear={value:2.2};
+function brainMat(inside){return new THREE.ShaderMaterial({uniforms:{uNear,uTime:U.uTime,uBeat:U.uBeat,uInside:{value:inside?1:0},uOpacity:{value:1},uLamp:lamp,uRegP,uRegC,uRegK:inside?uRegK:{value:REG.map(()=>0)}},
+  vertexShader:BRAIN_VS,fragmentShader:BRAIN_FS,extensions:{derivatives:true},side:inside?THREE.DoubleSide:THREE.FrontSide,transparent:!inside});}
+
+
+
+/* ---------------- hero brain: hologram ---------------- */
+const HOLO_VS=`attribute float sulc;attribute float curv;varying vec3 vW;varying vec3 vN;varying float vS;varying float vC;varying vec3 vO;
+ void main(){vO=position;vS=sulc;vC=curv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const HOLO_FS=NOISE+`uniform float uTime,uOpacity,uScan,uDive,uHovK;uniform vec3 uCol,uHot,uHov;uniform vec3 uPP[4];uniform float uPT[4];varying vec3 vW;varying vec3 vN;varying float vS;varying float vC;varying vec3 vO;
+ float line(float x,float w){float f=abs(fract(x)-.5);float d=fwidth(x);return 1.-smoothstep(w-d,w+d,.5-f);}
+ void main(){vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);float ndv=abs(dot(N,V));
+  float fr=pow(1.-ndv,2.4);
+  // fold contours: iso-lines of sulcal depth trace every gyrus
+  float iso=line(vS*7.+.15,.06)*(.35+.65*smoothstep(.1,.6,vS));
+  float crest=smoothstep(.25,.0,vS)*smoothstep(.2,.8,vC);
+  // horizontal scan lines and a sweep that rises through the brain
+  float sl=line(vO.y*.9,.035)*.22;
+  float sw=uScan;float band=exp(-pow((vO.y-sw)/3.,2.));float trail=smoothstep(sw-40.,sw,vO.y)*step(vO.y,sw)*.25;
+  float fl=.85+.15*vnoise(vec3(vO*.08)+uTime*.6);
+  vec3 Lh=normalize(vec3(-.4,.8,.45));float lam=max(0.,dot(N,normalize(Lh*mat3(viewMatrix[0].xyz,viewMatrix[1].xyz,viewMatrix[2].xyz))));
+  float fold=smoothstep(.45,1.,-vC)*.9+smoothstep(.55,1.,vC)*.35;
+  float grid=max(line(vO.x*.5,.03),line(vO.z*.5,.03))*.18;
+  float a=(.015+fr*.62+lam*lam*.13*(1.-.7*vS)+fold*.2+smoothstep(.55,.95,vS)*.12+iso*.2+sl*.55+grid)*fl;
+  vec3 c=uCol*a+uHot*(band*(.12+.5*iso)+trail*iso*.35)+uHot*fr*fr*.18;
+  // cursor: the area under it wakes up, ringed by a reticle
+  float dh=length(vW-uHov);float hz=smoothstep(18.,0.,dh);
+  c+=(uCol*hz*(.25+.9*(fold+iso))+uHot*exp(-pow((dh-15.)/1.1,2.))*.55+uHot*exp(-dh*dh/10.)*.5)*uHovK;
+  // clicks: a signal ripples out across the cortex from where you touched
+  for(int i=0;i<4;i++){float age=uTime-uPT[i];if(age<0.||age>3.)continue;float d=length(vW-uPP[i]);float r=age*48.;
+    float ring=exp(-pow((d-r)/(2.5+age*2.),2.))*exp(-age*1.1);c+=uHot*ring*(.5+1.4*(fold+iso))+uCol*smoothstep(r,0.,d)*exp(-age*2.)*.25;}
+  gl_FragColor=vec4(c*uOpacity,1.);}`;
+function prepHolo(geo,n,idx,pos,cav){
+  const deg=new Uint32Array(n);for(let i=0;i<idx.length;i++)deg[idx[i]]+=2;const st=new Uint32Array(n+1);for(let i=0;i<n;i++)st[i+1]=st[i]+deg[i];
+  const nb=new Uint32Array(st[n]);const fl=st.slice(0,n);for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];nb[fl[a]++]=b;nb[fl[a]++]=c;nb[fl[b]++]=a;nb[fl[b]++]=c;nb[fl[c]++]=a;nb[fl[c]++]=b;}
+  const sm=(e0,e1,x)=>{const t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t);};
+  let a=new Float32Array(n),b=new Float32Array(n);for(let i=0;i<n;i++)a[i]=Math.min(1,sm(.42,.9,cav[i*2])*.75+sm(.45,.95,cav[i*2+1])*.45);
+  for(let k=0;k<3;k++){for(let i=0;i<n;i++){let s=a[i];for(let e=st[i];e<st[i+1];e++)s+=a[nb[e]];b[i]=s/(st[i+1]-st[i]+1);}[a,b]=[b,a];}
+  const P=pos,nor=geo.attributes.normal.array,curv=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let e=st[i];e<st[i+1];e++){const j=nb[e];const dx=P[j*3]-P[i*3],dy=P[j*3+1]-P[i*3+1],dz=P[j*3+2]-P[i*3+2];s+=((nor[j*3]-nor[i*3])*dx+(nor[j*3+1]-nor[i*3+1])*dy+(nor[j*3+2]-nor[i*3+2])*dz)/(dx*dx+dy*dy+dz*dz+1e-12);}curv[i]=s/Math.max(1,st[i+1]-st[i]);}
+  const so=Float32Array.from(curv,Math.abs).sort();const p95=so[Math.floor(n*.95)]||1;for(let i=0;i<n;i++)curv[i]=Math.max(-1,Math.min(1,curv[i]/p95));
+  geo.setAttribute("sulc",new THREE.BufferAttribute(a,1));geo.setAttribute("curv",new THREE.BufferAttribute(curv,1));}
+if(!hbuf)prepHolo(brainGeo,nV,faces,pos,cav);
+// the hero is a sharper surface: FreeSurfer fsaverage pial cortex (individual-looking folds) + the ICBM cerebellum and brainstem
+let heroGeo=brainGeo,hN=nV,hPos=pos,heroCortex=null;
+if(hbuf){try{const dv2=new DataView(hbuf),u8=new Uint8Array(hbuf);let n2,f2,q2,a0,a1,pb2,fc2;
+  if(u8[0]===72&&u8[1]===66&&u8[2]===50){// "HB2": vertices delta-coded, faces coded against the running max, both in byte planes
+    n2=dv2.getUint32(4,true);f2=dv2.getUint32(8,true);let o2=12;const L=n2*3;q2=new Int32Array(L);
+    for(let i=0;i<L;i++){const d=((u8[o2+i]|(u8[o2+L+i]<<8))<<16)>>16;q2[i]=(((i>=3?q2[i-3]:0)+d)<<16)>>16;}o2+=2*L;
+    a0=u8.subarray(o2,o2+n2);o2+=n2;a1=u8.subarray(o2,o2+n2);o2+=n2;pb2=u8.subarray(o2,o2+n2);o2+=n2;
+    const M=f2*3;fc2=new Uint32Array(M);let hw=0;for(let i=0;i<M;i++){const d=(u8[o2+i]|(u8[o2+M+i]<<8)|(u8[o2+2*M+i]<<16)|(u8[o2+3*M+i]<<24))>>>0;const ix=hw+1-d;fc2[i]=ix;if(ix>hw)hw=ix;}}
+  else{n2=dv2.getUint32(0,true);f2=dv2.getUint32(4,true);let o2=8;q2=new Int16Array(hbuf.slice(o2,o2+n2*6));o2+=n2*6;
+    a0=new Uint8Array(hbuf,o2,n2);o2+=n2;a1=new Uint8Array(hbuf,o2,n2);o2+=n2;pb2=new Uint8Array(hbuf,o2,n2);o2+=n2;o2+=(4-o2%4)%4;fc2=new Uint32Array(hbuf.slice(o2,o2+f2*12));}
+  const p2=new Float32Array(n2*3),c2=new Float32Array(n2*2);for(let i=0;i<n2;i++){p2[i*3]=q2[i*3]/300-C.x;p2[i*3+1]=q2[i*3+2]/300-C.y;p2[i*3+2]=-q2[i*3+1]/300-C.z;c2[i*2]=.2+a0[i]/255*.8;c2[i*2+1]=.2+a1[i]/255*.8;}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p2,3));g.setIndex(new THREE.BufferAttribute(fc2,1));g.computeVertexNormals();
+  // fsaverage is an average, so its grooves gape; in a fresh brain neighbouring gyri press together. Swell the cortex 2.1 mm along its normals to close them.
+  {const nn=g.attributes.normal.array;for(let i=0;i<n2;i++){if(pb2[i])continue;p2[i*3]+=nn[i*3]*2.1;p2[i*3+1]+=nn[i*3+1]*2.1;p2[i*3+2]+=nn[i*3+2]*2.1;}g.attributes.position.needsUpdate=true;g.computeVertexNormals();}
+  prepHolo(g,n2,fc2,p2,c2);heroGeo=g;hN=n2;hPos=p2;
+  const ci=[];for(let k=0;k<fc2.length;k+=3){if(!pb2[fc2[k]]&&!pb2[fc2[k+1]]&&!pb2[fc2[k+2]])ci.push(fc2[k],fc2[k+1],fc2[k+2]);}heroCortex=new THREE.BufferGeometry();heroCortex.setAttribute("position",g.attributes.position);heroCortex.setIndex(ci);}catch(e){console.error(e);heroGeo=brainGeo;hN=nV;hPos=pos;}}
+const HC=new THREE.Color(.1,.72,1.),HH=new THREE.Color(.6,.97,1.);
+const holoU={uTime:U.uTime,uOpacity:{value:1},uScan:{value:-80},uDive:{value:0},uCol:{value:HC},uHot:{value:HH},uHov:{value:V3(0,0,0)},uHovK:{value:0},uPP:{value:[V3(0,0,0),V3(0,0,0),V3(0,0,0),V3(0,0,0)]},uPT:{value:[-99,-99,-99,-99]}};
+const holoMat=new THREE.ShaderMaterial({uniforms:holoU,vertexShader:HOLO_VS,fragmentShader:HOLO_FS,extensions:{derivatives:true},transparent:true,depthWrite:false,depthFunc:THREE.LessEqualDepth,blending:THREE.AdditiveBlending});
+// depth-only pass first, so only the outer surface of the hologram shows (no tangle of inner folds)
+const holoDepthMat=new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2});
+
+/* ---------------- arteries ---------------- */
+const SEG=VJ.seg.map((s,i)=>{const pts=s.p.map(s2w);const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal");const L=curve.getLength();
+  const n=Math.max(4,Math.ceil(L/.25));const P=curve.getSpacedPoints(n);const T=[];for(let k=0;k<=n;k++){const a=P[Math.max(0,k-1)],b=P[Math.min(n,k+1)];T.push(b.clone().sub(a).normalize());}
+  return{i,curve,L,n,P,T,r:s.r,parent:s.parent,kids:s.kids,end:s.end,dive:s.dive,name:s.name,side:s.side,mask:0};});
+SEG.forEach(s=>{if(!s.name&&s.parent!=null){/* inherit territory */}});
+function territory(s){let k=s;while(k&&!k.name)k=SEG[k.parent];return k;}
+SEG.forEach(s=>{const t=territory(s);s.terr=t?t.name:"";s.tside=t&&t.side!=null?t.side:(s.side||0);});
+REG.forEach(r=>{const s=SEG.find(x=>x.dive&&x.end===r.i);r.seg=s.i;let k=s;while(k){k.mask|=1<<r.i;k=k.parent!=null?SEG[k.parent]:null;}});
+const segAt=(s,d)=>{const f=Math.max(0,Math.min(s.n,d/s.L*s.n)),k=Math.min(s.n-1,Math.floor(f)),t=f-k;return[s.P[k].clone().lerp(s.P[k+1],t),s.T[k].clone().lerp(s.T[k+1],t).normalize()];};
+// surface view: dark red arteries with a wet sheen
+function tubes(rScale,radial,withAttrs){const P=[],Nn=[],D=[],M=[],R=[],I=[];let vo=0;
+  SEG.forEach(s=>{const tg=new THREE.TubeGeometry(s.curve,Math.max(6,Math.ceil(s.L/.6)),s.r*rScale,radial,false);const p=tg.attributes.position.array,nn=tg.attributes.normal.array,uv=tg.attributes.uv.array;
+    const d0=pathDist(s);for(let i=0;i<p.length/3;i++){P.push(p[i*3],p[i*3+1],p[i*3+2]);Nn.push(nn[i*3],nn[i*3+1],nn[i*3+2]);D.push(d0+uv[i*2]*s.L);M.push(s.mask);R.push(s.r);}
+    const ix=tg.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+vo);vo+=p.length/3;tg.dispose();
+    if(!s.kids.length){// close the end with a cap
+      const cap=new THREE.SphereGeometry(s.r*rScale,radial,Math.max(4,radial/2));const e=s.P[s.n],cp=cap.attributes.position.array,cn=cap.attributes.normal.array;
+      for(let i=0;i<cp.length/3;i++){P.push(cp[i*3]+e.x,cp[i*3+1]+e.y,cp[i*3+2]+e.z);Nn.push(cn[i*3],cn[i*3+1],cn[i*3+2]);D.push(d0+s.L);M.push(s.mask);R.push(s.r);}
+      const ci=cap.index.array;for(let i=0;i<ci.length;i++)I.push(ci[i]+vo);vo+=cp.length/3;cap.dispose();}});
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(Nn,3));
+  if(withAttrs){g.setAttribute("aD",new THREE.Float32BufferAttribute(D,1));g.setAttribute("aM",new THREE.Float32BufferAttribute(M,1));g.setAttribute("aR",new THREE.Float32BufferAttribute(R,1));}
+  g.setIndex(I);return g;}
+const distMemo=new Map();function pathDist(s){if(distMemo.has(s.i))return distMemo.get(s.i);const d=s.parent==null?0:pathDist(SEG[s.parent])+SEG[s.parent].L;distMemo.set(s.i,d);return d;}
+
+/* ================= SURFACE SCENE ================= */
+const S1=new THREE.Scene();
+const cam1=new THREE.PerspectiveCamera(28,1,1,3000);
+// crease edges with numeric keys (THREE.EdgesGeometry builds string keys and takes seconds on a phone)
+function creaseEdges(geo,deg){const P=geo.attributes.position.array,I=geo.index.array,nf=I.length/3,N=new Float32Array(nf*3);
+  for(let f=0;f<nf;f++){const a=I[f*3]*3,b=I[f*3+1]*3,c=I[f*3+2]*3;const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
+    let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;N[f*3]=x/l;N[f*3+1]=y/l;N[f*3+2]=z/l;}
+  const th=Math.cos(deg*Math.PI/180),seen=new Map(),out=[];const nv=P.length/3;
+  for(let f=0;f<nf;f++)for(let e=0;e<3;e++){const a=I[f*3+e],b=I[f*3+(e+1)%3];const k=a<b?a*nv+b:b*nv+a;const g=seen.get(k);
+    if(g===undefined)seen.set(k,f);else{seen.delete(k);if(N[g*3]*N[f*3]+N[g*3+1]*N[f*3+1]+N[g*3+2]*N[f*3+2]<=th)out.push(P[a*3],P[a*3+1],P[a*3+2],P[b*3],P[b*3+1],P[b*3+2]);}}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(out,3));return g;}
+const brain1=new THREE.Mesh(heroGeo,holoMat);brain1.renderOrder=2;const brain1d=new THREE.Mesh(heroGeo,holoDepthMat);brain1d.renderOrder=1;
+const artMat=new THREE.MeshStandardMaterial({color:0x8e1a22,roughness:.35,metalness:0});
+const art1=new THREE.Mesh(tubes(.8,8,false),artMat);
+const hero=new THREE.Group();const ghostMat=new THREE.ShaderMaterial({uniforms:holoU,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,vertexShader:HOLO_VS,
+  fragmentShader:`uniform vec3 uCol;uniform float uOpacity;varying vec3 vW;varying vec3 vN;varying float vS;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))),2.);gl_FragColor=vec4(uCol*(.012+f*.07+smoothstep(.5,.9,vS)*.03)*uOpacity,1.);}`});
+const brain1g=new THREE.Mesh(heroGeo,ghostMat);brain1g.renderOrder=0;
+hero.add(brain1g,brain1d,brain1,art1);
+// fast picking: triangles binned in a uniform grid, walked cell by cell along the ray
+const heroGrid=(()=>{const t0=performance.now();const P=heroGeo.attributes.position.array,I=heroGeo.index?heroGeo.index.array:null,nT=I?I.length/3:P.length/9;
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let a=0;a<3;a++){const v=P[i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v;}
+  const G=56,cs=[0,1,2].map(a=>(mx[a]-mn[a])/G*1.0001+1e-6);const vi=(t,k)=>I?I[t*3+k]:t*3+k;
+  const cell=(v,a)=>Math.max(0,Math.min(G-1,Math.floor((v-mn[a])/cs[a])));
+  const cnt=new Uint32Array(G*G*G+1);const rng=new Int32Array(nT*6);
+  for(let t=0;t<nT;t++){const a=vi(t,0)*3,b=vi(t,1)*3,c=vi(t,2)*3;for(let k=0;k<3;k++){const lo=Math.min(P[a+k],P[b+k],P[c+k]),hi=Math.max(P[a+k],P[b+k],P[c+k]);rng[t*6+k]=cell(lo,k);rng[t*6+3+k]=cell(hi,k);}
+    for(let z=rng[t*6+2];z<=rng[t*6+5];z++)for(let y=rng[t*6+1];y<=rng[t*6+4];y++)for(let x=rng[t*6];x<=rng[t*6+3];x++)cnt[(z*G+y)*G+x+1]++;}
+  for(let i=1;i<cnt.length;i++)cnt[i]+=cnt[i-1];const fill=cnt.slice(0,G*G*G),list=new Uint32Array(cnt[G*G*G]);
+  for(let t=0;t<nT;t++)for(let z=rng[t*6+2];z<=rng[t*6+5];z++)for(let y=rng[t*6+1];y<=rng[t*6+4];y++)for(let x=rng[t*6];x<=rng[t*6+3];x++)list[fill[(z*G+y)*G+x]++]=t;
+  const inv=new THREE.Matrix4(),o=new THREE.Vector3(),d=new THREE.Vector3();
+  function tri(t,best){const a=vi(t,0)*3,b=vi(t,1)*3,c=vi(t,2)*3;
+    const e1x=P[b]-P[a],e1y=P[b+1]-P[a+1],e1z=P[b+2]-P[a+2],e2x=P[c]-P[a],e2y=P[c+1]-P[a+1],e2z=P[c+2]-P[a+2];
+    const px=d.y*e2z-d.z*e2y,py=d.z*e2x-d.x*e2z,pz=d.x*e2y-d.y*e2x,det=e1x*px+e1y*py+e1z*pz;if(Math.abs(det)<1e-12)return best;const id=1/det;
+    const sx=o.x-P[a],sy=o.y-P[a+1],sz=o.z-P[a+2],u=(sx*px+sy*py+sz*pz)*id;if(u<0||u>1)return best;
+    const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,v=(d.x*qx+d.y*qy+d.z*qz)*id;if(v<0||u+v>1)return best;
+    const tt=(e2x*qx+e2y*qy+e2z*qz)*id;return tt>1e-4&&tt<best?tt:best;}
+  function hit(rayW,obj){inv.copy(obj.matrixWorld).invert();o.copy(rayW.origin).applyMatrix4(inv);d.copy(rayW.direction).transformDirection(inv);
+    const ov=[o.x,o.y,o.z],dv=[d.x,d.y,d.z];let t0=0,t1=1e9;
+    for(let a=0;a<3;a++){if(Math.abs(dv[a])<1e-12){if(ov[a]<mn[a]||ov[a]>mx[a])return null;continue;}let ta=(mn[a]-ov[a])/dv[a],tb=(mx[a]-ov[a])/dv[a];if(ta>tb)[ta,tb]=[tb,ta];t0=Math.max(t0,ta);t1=Math.min(t1,tb);}
+    if(t0>t1)return null;const c=[0,1,2].map(a=>cell(ov[a]+dv[a]*(t0+1e-6),a)),st=dv.map(v=>v>0?1:-1),
+      tM=[0,1,2].map(a=>dv[a]===0?1e9:((mn[a]+(c[a]+(st[a]>0?1:0))*cs[a])-ov[a])/dv[a]),tD=dv.map((v,a)=>v===0?1e9:cs[a]/Math.abs(v));
+    let best=1e9;for(let n=0;n<G*3+3;n++){const ci=(c[2]*G+c[1])*G+c[0];for(let j=cnt[ci];j<cnt[ci+1];j++)best=tri(list[j],best);
+      const ax=tM[0]<tM[1]?(tM[0]<tM[2]?0:2):(tM[1]<tM[2]?1:2);if(best<=tM[ax])break;c[ax]+=st[ax];if(c[ax]<0||c[ax]>=G)break;tM[ax]+=tD[ax];}
+    return best<1e9?o.clone().addScaledVector(d,best).applyMatrix4(obj.matrixWorld):null;}
+  console.log("grid",nT,list.length,Math.round(performance.now()-t0)+"ms");return{hit};})();
+// crease lines: every edge where the surface folds sharply, drawn like a wireframe scan
+const holoEdges=(()=>{const t0=performance.now();const g=creaseEdges(heroCortex||heroGeo,small?34:28);
+  const m=new THREE.ShaderMaterial({uniforms:{uOpacity:holoU.uOpacity,uScan:holoU.uScan,uCol:holoU.uCol,uHot:holoU.uHot},transparent:true,depthWrite:false,depthFunc:THREE.LessEqualDepth,blending:THREE.AdditiveBlending,
+    vertexShader:`varying float vY;varying float vZ;void main(){vY=position.y;vec4 mv=modelViewMatrix*vec4(position,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 uCol,uHot;uniform float uOpacity,uScan;varying float vY;varying float vZ;void main(){float band=exp(-pow((vY-uScan)/4.,2.));gl_FragColor=vec4((uCol*.75+uHot*band*.9)*uOpacity,1.);}`});
+  const L=new THREE.LineSegments(g,m);L.renderOrder=3;hero.add(L);console.log("edges",g.attributes.position.count/2,Math.round(performance.now()-t0)+"ms");return L;})();S1.add(hero);art1.visible=false;
+const holoPts=(()=>{const p=[],r=[];const nn=heroGeo.attributes.normal.array;for(let i=0;i<hN;i+=small?6:4){p.push(hPos[i*3]+nn[i*3]*.5,hPos[i*3+1]+nn[i*3+1]*.5,hPos[i*3+2]+nn[i*3+2]*.5);r.push(Math.random());}
+  for(let i=0;i<(small?500:1200);i++){const u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),rr=110+Math.random()*130;p.push(Math.sin(v)*Math.cos(u)*rr,Math.cos(v)*rr*.6,Math.sin(v)*Math.sin(u)*rr);r.push(2+Math.random());}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("aR",new THREE.Float32BufferAttribute(r,1));
+  const m=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uPR:{value:renderer.getPixelRatio()},uOpacity:holoU.uOpacity,uScan:holoU.uScan,uCol:holoU.uCol},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:`attribute float aR;uniform float uTime,uPR,uScan;varying float vA;void main(){vec3 q=position;if(aR>=2.){q.y+=mod(uTime*3.*(aR-1.)+aR*80.,160.)-80.;}
+    vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;float tw=.5+.5*sin(uTime*(1.5+aR*2.)+aR*40.);
+    float band=exp(-pow((position.y-uScan)/5.,2.));vA=aR>=2.?.25+.3*tw:(.18+.5*tw*tw)+band*1.2;gl_PointSize=uPR*(aR>=2.?1.6:1.3+band*1.5)*(300./-mv.z);}`,
+   fragmentShader:`uniform vec3 uCol;uniform float uOpacity;varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol*1.6*smoothstep(.5,0.,d)*vA*uOpacity,1.);}`});
+  const P=new THREE.Points(g,m);hero.add(P);return P;})();
+const holoRings=(()=>{const grp=new THREE.Group();const y0=-BH.y*1.08;const mk=(r,w,o,seg)=>{const g=new THREE.RingGeometry(r,r+w,seg||128,1);const m=new THREE.MeshBasicMaterial({color:HC,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});const me=new THREE.Mesh(g,m);me.rotation.x=-Math.PI/2;me.position.y=y0;grp.add(me);return me;};
+  mk(92,.6,.55);mk(100,.25,.35);mk(118,.25,.2);const t=mk(108,3,.25,64);
+  // tick marks
+  const tp=[];for(let k=0;k<120;k++){const a=k/120*6.283,l=k%10?2:6;tp.push(Math.cos(a)*92,y0,Math.sin(a)*92,Math.cos(a)*(92-l),y0,Math.sin(a)*(92-l));}
+  const tg=new THREE.BufferGeometry();tg.setAttribute("position",new THREE.Float32BufferAttribute(tp,3));grp.add(new THREE.LineSegments(tg,new THREE.LineBasicMaterial({color:HC,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false})));
+  // a partial arc that turns
+  const arc=new THREE.Mesh(new THREE.RingGeometry(104,105.4,64,1,0,1.4),new THREE.MeshBasicMaterial({color:HH,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));arc.rotation.x=-Math.PI/2;arc.position.y=y0;grp.add(arc);
+  hero.add(grp);return{grp,arc};})();
+// seven signals on the cortex: the projects, unnamed until you find them inside
+const sigTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");const gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.12,"rgba(255,255,255,.9)");gr.addColorStop(.3,"rgba(255,255,255,.18)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);
+  g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=3;g.beginPath();g.arc(64,64,40,0,6.283);g.stroke();return new THREE.CanvasTexture(c);})();
+const SIG=REG.map(r=>{let bi=0,bd=1e18;for(let i=0;i<hN;i++){const dx=hPos[i*3]-r.surf.x,dy=hPos[i*3+1]-r.surf.y,dz=hPos[i*3+2]-r.surf.z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;bi=i;}}
+  const nn=heroGeo.attributes.normal.array,n=V3(nn[bi*3],nn[bi*3+1],nn[bi*3+2]).normalize();const p=V3(hPos[bi*3],hPos[bi*3+1],hPos[bi*3+2]).addScaledVector(n,1.2);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sigTex,color:0xffd27a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false}));sp.position.copy(p);sp.renderOrder=6;hero.add(sp);
+  return{r,p,n,sp,ph:Math.random()*6.283};});
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let pickAt=null,pickT=0,probe={kind:"",hit:null,sig:-1,stick:0},hovSig=-1,pendingAuto=-1,pulseI=0;
+const probeEl=document.getElementById("probe");
+function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,cam1);
+  let si=-1,sd=26;SIG.forEach((g,i)=>{if(!g.sp.visible)return;const v=g.p.clone().project(cam1);const px=(v.x*.5+.5)*innerWidth,py=(-v.y*.5+.5)*innerHeight;const d=Math.hypot(px-x,py-y);if(d<sd&&v.z<1){sd=d;si=i;}});
+  if(si>=0)return{kind:"sig",sig:si,hit:SIG[si].p.clone()};
+  const h=heroGrid.hit(ray.ray,brain1d);return h?{kind:"brain",hit:h}:{kind:"",hit:null};}
+function pulseAt(p){holoU.uPP.value[pulseI].copy(p);holoU.uPT.value[pulseI]=U.uTime.value;pulseI=(pulseI+1)%4;}
+function showProbe(pr,x,y){probe=pr;if(!probeEl)return;if(!pr.kind){probeEl.classList.remove("on");return;}
+  let h;if(pr.kind==="sig"){const g=SIG[pr.sig];const nm=g.r.found?g.r.s.name:"Unidentified";h=`<b>Signal ${String(pr.sig+1).padStart(2,"0")} · ${nm}</b><span>${touch?"tap":"click"} to dive straight to it</span>`;}
+  else{const m=wToMni(pr.hit).map(v=>Math.round(v));const pl=placeAt(m).replace(/^over the /,"");h=`<b>${pl}</b><span>MNI ${m[0]} ${m[1]} ${m[2]} · ${touch?"tap":"click"} to send a pulse</span>`;}
+  probeEl.innerHTML=h;probeEl.classList.add("on");probeEl.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;probeEl.classList.toggle("left",x>innerWidth*.62);}
+// arteries under the brain that you don't ride (other carotid, basilar), and the surface veins
+function plainTubes(list,rs){const gs=[];list.forEach(v=>{const c=new THREE.CatmullRomCurve3(v.p.map(s2w),false,"centripetal");gs.push(new THREE.TubeGeometry(c,Math.max(6,Math.ceil(c.getLength()/.8)),v.r*rs,6,false));});return gs;}
+function mergeG(gs){const P=[],Nn=[],I=[];let vo=0;gs.forEach(g=>{const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){P.push(p[i]);Nn.push(n[i]);}g.index.array.forEach(i=>I.push(i+vo));vo+=p.length/3;g.dispose();});
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(Nn,3));g.setIndex(I);return g;}
+if(VJ.deco&&VJ.deco.length)art1.add(new THREE.Mesh(mergeG(plainTubes(VJ.deco,.8)),artMat));
+S1.add(new THREE.HemisphereLight(0xfff0ea,0x2a1416,.55));const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(200,300,250);S1.add(key);
+const rimL=new THREE.DirectionalLight(0x9fb4ff,.35);rimL.position.set(-260,80,-200);S1.add(rimL);
+
+/* ================= INSIDE SCENE ================= */
+const BG=new THREE.Color(0x020a14);
+const S2=new THREE.Scene();S2.background=BG;S2.fog=new THREE.FogExp2(BG,.018);
+const cam2=new THREE.PerspectiveCamera(70,1,.01,600);
+const brain2=new THREE.Mesh(brainGeo,brainMat(true));brain2.visible=brainReady;S2.add(brain2);
+// artery walls from inside: translucent, so the brain outside shows through; light from lit regions runs down the vessels that lead to them
+const uLead={value:REG.map(()=>1)};
+const wallMat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uBeat:U.uBeat,uLamp:lamp,uLead},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+ vertexShader:`attribute float aD;attribute float aM;attribute float aR;varying vec3 vW;varying vec3 vN;varying float vD;varying float vM;varying float vR;
+  void main(){vD=aD;vM=aM;vR=aR;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:NOISE+`uniform float uTime,uBeat;uniform vec3 uLamp;uniform float uLead[${NR}];varying vec3 vW;varying vec3 vN;varying float vD;varying float vM;varying float vR;
+  void main(){vec3 V=normalize(cameraPosition-vW);float ndv=abs(dot(normalize(vN),V));float fr=pow(1.-ndv,2.);
+   float d=length(cameraPosition-vW),dl=length(uLamp-vW);float att=1./(1.+dl*dl*.25);
+   // endothelium: long cells laid along the flow
+   float e=vnoise(vec3(vW*3.2)+vec3(0.,0.,vD*.6));float e2=vnoise(vW*9.);
+   vec3 base=vec3(.05,.32,.55)*(.55+.45*e)+vec3(.03,.2,.35)*e2;
+   float pulse=pow(.5+.5*sin(vD*.55-uTime*5.5),14.);
+   float lead=0.;float m=vM;for(int i=0;i<${NR};i++){float b=mod(m,2.);m=floor(m/2.);lead=max(lead,b*uLead[i]);}
+   float streak=pow(.5+.5*sin(vD*1.6-uTime*7.+e*3.),18.)*lead;
+   float ring=1.-smoothstep(.0,.06+fwidth(vD*.5),abs(fract(vD*.5)-.5)-.44);
+   vec3 c=base*(.2+.8*att)+vec3(.3,.85,1.)*fr*(.16+.4*att)+vec3(.4,.9,1.)*ring*.12*(.3+att)+vec3(1.,.3,.3)*pulse*(.06+.35*att)+vec3(1.,.82,.58)*streak*(.25+.6*att)+vec3(1.,.75,.5)*lead*.035;
+   c+=vec3(1.,.2,.2)*uBeat*.08*att;
+   float fog=exp(-d*.03);
+   float a=(.3+.55*fr+.35*att)*(.3+.7*fog);
+   gl_FragColor=vec4(mix(vec3(.004,.016,.03),c,fog),clamp(a,0.,1.));}`});
+const walls=new THREE.Mesh(tubes(1,small?12:16,true),wallMat);walls.renderOrder=2;S2.add(walls);
+
+// red blood cells: Evans & Fung biconcave profile
+const prof=[];const C0=.207,C2=2.003,C4=-1.123;
+for(let i=0;i<=16;i++){const r=i/16*.999;prof.push(new THREE.Vector2(r,.5*Math.sqrt(1-r*r)*(C0+C2*r*r+C4*r**4)));}
+for(let i=16;i>=0;i--){const r=i/16*.999;prof.push(new THREE.Vector2(r,-.5*Math.sqrt(1-r*r)*(C0+C2*r*r+C4*r**4)));}
+const rbcGeo=new THREE.LatheGeometry(prof,small?20:28);rbcGeo.computeVertexNormals();
+const cellFS=`uniform float uBeat;uniform vec3 uLamp;varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){float ndv=abs(dot(normalize(vN),vV));float rim=pow(1.-ndv,1.6);
+  float dl=length(uLamp-vW);float att=1./(1.+dl*dl*.4);
+  vec3 c=vec3(.6,.04,.07)*(.3+.7*ndv)*(.25+1.6*att)+vec3(1.,.35,.3)*rim*(.2+.6*att+.1*uBeat);float fog=exp(-length(cameraPosition-vW)*.03);gl_FragColor=vec4(mix(vec3(.004,.016,.03),c,fog),1.);}`;
+const cellVS=`varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){mat4 m=modelMatrix;
+  #ifdef USE_INSTANCING
+  m=m*instanceMatrix;
+  #endif
+  vec4 w=m*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(m)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const me=new THREE.Mesh(rbcGeo,new THREE.ShaderMaterial({uniforms:{uBeat:U.uBeat,uLamp:{value:V3(0,0,0)}},vertexShader:cellVS,fragmentShader:cellFS}));S2.add(me);
+const NC=small?500:1100;
+const cells=new THREE.InstancedMesh(rbcGeo,new THREE.ShaderMaterial({uniforms:{uBeat:U.uBeat,uLamp:lamp},vertexShader:cellVS,fragmentShader:cellFS}),NC);cells.frustumCulled=false;S2.add(cells);
+const R=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;})(11);
+const bigSeg=SEG.filter(s=>s.r>=.8).map(s=>s.i);
+const CS=[];for(let i=0;i<NC;i++){const s=SEG[bigSeg[Math.floor(R()*bigSeg.length)]];CS.push({s:s.i,d:R()*s.L,a:R()*6.283,rf:Math.sqrt(R())*.78,sp:7+R()*5,ax:V3(R()-.5,R()-.5,R()-.5).normalize(),ph:R()*6.283});}
+// plasma specks inside every vessel: parallax tells you how fast you're going
+(function(){const pts=[],ss=[];SEG.forEach(s=>{const n=Math.ceil(s.L*s.r*(small?2.2:4));for(let k=0;k<n;k++){const [p,t]=segAt(s,R()*s.L);const a=V3(R()-.5,R()-.5,R()-.5).cross(t).normalize().multiplyScalar(Math.sqrt(R())*s.r*.9);pts.push(p.x+a.x,p.y+a.y,p.z+a.z);ss.push(R());}});
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));g.setAttribute("aS",new THREE.Float32BufferAttribute(ss,1));
+  const m=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uPR:{value:renderer.getPixelRatio()},uLamp:lamp},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:`attribute float aS;uniform float uTime,uPR;uniform vec3 uLamp;varying float vA;void main(){vec3 p=position+vec3(sin(uTime*.7+aS*50.),cos(uTime*.6+aS*70.),sin(uTime*.5+aS*30.))*.05;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float z=-mv.z;gl_PointSize=min(10.,uPR*(1.+aS*1.6)*(1.6/z));float dl=length(uLamp-p);vA=(.2+.8*aS)*smoothstep(.06,.4,z)/(1.+dl*dl*.08);}`,
+   fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.55,.9,1.)*smoothstep(.5,0.,d)*vA*.6,1.);}`});
+  const P=new THREE.Points(g,m);P.renderOrder=3;S2.add(P);})();
+
+// a lit region, at the end of its vessel: neurons in the grey matter, signals running out along their dendrites
+const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");const gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.2,"rgba(255,255,255,.42)");gr.addColorStop(.55,"rgba(255,255,255,.08)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
+const NEU=REG.map(r=>{const grp=new THREE.Group();grp.position.copy(r.at);const DR=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;})(300+r.i);
+  const sp=[],sn=[],lp=[],ld=[],lph=[];const ico=new THREE.IcosahedronGeometry(1,3),ip=ico.attributes.position.array;
+  for(let k=0;k<(small?9:13);k++){const c=V3(DR()-.5,DR()-.5,DR()-.5).multiplyScalar(7);const rad=.06+DR()*.08,ph=DR()*6.283;
+    for(let j=0;j<ip.length;j+=3){sp.push(c.x+ip[j]*rad,c.y+ip[j+1]*rad*1.3,c.z+ip[j+2]*rad);sn.push(ip[j],ip[j+1],ip[j+2]);}
+    const dend=(p,d,len,depth,acc)=>{let q=p.clone();for(let s=0;s<5;s++){const nq=q.clone().addScaledVector(d,len/5);d.add(V3(DR()-.5,DR()-.5,DR()-.5).multiplyScalar(.6)).normalize();
+        lp.push(q.x,q.y,q.z,nq.x,nq.y,nq.z);ld.push(acc,acc+len/5);lph.push(ph,ph);acc+=len/5;q=nq;}
+      if(depth>0)for(let m=0;m<2;m++)dend(q,d.clone().add(V3(DR()-.5,DR()-.5,DR()-.5)).normalize(),len*.62,depth-1,acc);};
+    for(let m=0;m<5;m++)dend(c,V3(DR()-.5,DR()-.5,DR()-.5).normalize(),1.2+DR()*1.2,2,0);}
+  const uK={value:.3},uC={value:new THREE.Color(UNFOUND)};
+  const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(sp,3));sg.setAttribute("normal",new THREE.Float32BufferAttribute(sn,3));
+  const soma=new THREE.Mesh(sg,new THREE.ShaderMaterial({uniforms:{uC,uTime:U.uTime,uK},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+    vertexShader:`varying vec3 vN;varying vec3 vV;varying float vD;void main(){vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);vD=length(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`uniform vec3 uC;uniform float uTime,uK;varying vec3 vN;varying vec3 vV;varying float vD;void main(){float f=pow(1.-abs(dot(normalize(vN),vV)),2.);gl_FragColor=vec4(uC*(.5+1.2*f)*(.3+.9*uK)*exp(-vD*.02)*smoothstep(1.5,5.,vD),1.);}`}));
+  const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute(lp,3));lg.setAttribute("aD",new THREE.Float32BufferAttribute(ld,1));lg.setAttribute("aPh",new THREE.Float32BufferAttribute(lph,1));
+  const lines=new THREE.LineSegments(lg,new THREE.ShaderMaterial({uniforms:{uC,uTime:U.uTime,uK},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+    vertexShader:`attribute float aD;attribute float aPh;varying float vD;varying float vPh;varying float vZ;void main(){vD=aD;vPh=aPh;vec4 mv=modelViewMatrix*vec4(position,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 uC;uniform float uTime,uK;varying float vD;varying float vPh;varying float vZ;
+     void main(){float sig=pow(.5+.5*sin(vD*3.-uTime*(3.+uK*4.)+vPh),14.);gl_FragColor=vec4(uC*(.05+.12*uK+sig*(.35+1.6*uK))*exp(-vZ*.02),1.);}`}));
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:uC.value,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.3,fog:false}));halo.scale.setScalar(16);
+  const wave=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:uC.value,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0,fog:false}));
+  grp.add(soma,lines,halo,wave);grp.renderOrder=4;S2.add(grp);return{grp,uK,uC,halo,wave,waveT:-1};});
+
+/* ================= post-processing ================= */
+const composer=new THREE.EffectComposer(renderer);
+const rp=new THREE.RenderPass(S1,cam1);composer.addPass(rp);
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.35,.5,.82);composer.addPass(bloom);bloom.strength=.75;bloom.radius=.55;bloom.threshold=.12;
+const fin=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uFade:{value:0},uRes:{value:new THREE.Vector2(1,1)}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D tDiffuse;uniform float uTime,uFade;uniform vec2 uRes;varying vec2 vUv;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){vec2 d=vUv-.5;vec3 c=texture2D(tDiffuse,vUv).rgb;
+   c*=smoothstep(1.1,.3,length(d*vec2(1.,.9))*1.25);
+   c+=(h(vUv*uRes+floor(uTime*12.)*.37)-.5)*.014;
+   c=mix(c,vec3(.004,.012,.024),uFade);gl_FragColor=vec4(c,1.);}`});
+composer.addPass(fin);
+
+/* ================= sound (synthesised, off until asked) ================= */
+let AC=null,master=null,soundOn=false,flowG=null,flowLP=null;
+function audioInit(){if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+  const len=AC.sampleRate*2,nb=AC.createBuffer(1,len,AC.sampleRate),d=nb.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.2;}
+  const src=AC.createBufferSource();src.buffer=nb;src.loop=true;flowLP=AC.createBiquadFilter();flowLP.type="lowpass";flowLP.frequency.value=220;flowG=AC.createGain();flowG.gain.value=.4;src.connect(flowLP).connect(flowG).connect(master);src.start();}
+function thump(t,k,f0=62){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.55,t+.16);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*k,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(master);o.start(t);o.stop(t+.3);}
+function chime(lost){if(!AC||!soundOn)return;const t=AC.currentTime;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2400;lp.connect(master);
+  (lost?[392,466.16,587.33]:[392,587.33,783.99]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i?"sine":"triangle";o.frequency.value=f;const t0=t+i*.11;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.04);g.gain.exponentialRampToValueAtTime(.0001,t0+2.6);o.connect(g).connect(lp);o.start(t0);o.stop(t0+2.7);});}
+function tick(){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=900;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(master);o.start(t);o.stop(t+.07);}
+function setSound(on){audioInit();soundOn=on;if(AC.state==="suspended")AC.resume();master.gain.setTargetAtTime(soundOn?.5:0,AC.currentTime,.3);
+  $("#sound").textContent=soundOn?"Sound on":"Sound off";$("#sound").setAttribute("aria-pressed",String(soundOn));}
+$("#sound").onclick=()=>setSound(!soundOn);
+
+/* ================= where am I ================= */
+const PLACES=[["superior temporal gyrus",55,-20,5],["middle temporal gyrus",60,-40,-5],["inferior temporal gyrus",52,-30,-25],["temporal pole",40,15,-30],["fusiform gyrus",35,-55,-15],
+ ["parahippocampal gyrus",25,-35,-15],["insula",38,0,5],["precentral gyrus",38,-18,58],["postcentral gyrus",42,-32,56],["superior parietal lobule",25,-60,58],["supramarginal gyrus",52,-45,30],
+ ["angular gyrus",45,-62,35],["precuneus",8,-60,45],["cuneus",8,-80,25],["occipital pole",20,-95,5],["lingual gyrus",12,-75,-5],["lateral occipital cortex",38,-80,5],
+ ["posterior cingulate",5,-40,30],["anterior cingulate",5,30,20],["superior frontal gyrus",20,30,55],["middle frontal gyrus",40,32,30],["inferior frontal gyrus",48,22,10],
+ ["orbitofrontal cortex",25,40,-15],["frontal pole",25,60,5],["medial prefrontal cortex",6,50,15],["supplementary motor area",6,-5,60],["cerebellum",25,-65,-35]];
+function placeAt(m){let best=null,bd=1e9;const ax=Math.abs(m[0]);for(const p of PLACES){const d=Math.hypot(ax-p[1],m[1]-p[2],m[2]-p[3]);if(d<bd){bd=d;best=p;}}
+  const side=ax<5?"":(m[0]<0?"left ":"right ");return bd>26?"under the brain":"over the "+side+best[0];}
+const TERR={ica:"internal carotid artery",a1:"anterior cerebral artery (A1)",acomm:"anterior communicating artery",pcomm:"posterior communicating artery",mca:"middle cerebral artery",aca:"anterior cerebral artery",pca:"posterior cerebral artery"};
+const BASE=new Set(["ica","a1","acomm","pcomm"]);
+
+/* ================= HUD ================= */
+$("#dots").innerHTML=REG.map(r=>`<i class="d" style="--c:${COLORS[r.s.status]}" title="${r.s.name}"></i>`).join("");
+const hint=$("#hint");
+hint.innerHTML=touch?"":`<kbd>W</kbd> faster · <kbd>S</kbd> slow down, back up · <kbd>A</kbd> <kbd>D</kbd> or drag to aim at a fork<br><kbd>G</kbd> rides to the next lit region · <kbd>Esc</kbd> surface`;
+const mapC=$("#map"),mctx=mapC.getContext("2d");let mapBase=null,mapW=0,mapH=0;
+const mapX=x=>(x/(BH.x*1.1)*.5+.5)*mapW,mapY=z=>(z/(BH.z*1.1)*.5+.5)*mapH;
+function drawMapBase(){const dpr=Math.min(2,devicePixelRatio||1);mapW=Math.round(mapC.clientWidth*dpr);mapH=Math.round(mapC.clientHeight*dpr);if(!mapW)return;mapC.width=mapW;mapC.height=mapH;
+  const c=document.createElement("canvas");c.width=mapW;c.height=mapH;const g=c.getContext("2d");g.fillStyle="rgba(120,210,255,.04)";
+  const s=Math.max(1,dpr*.9);for(let v=0;v<hN;v+=2){g.fillRect(mapX(hPos[v*3])-s/2,mapY(hPos[v*3+2])-s/2,s,s);}
+  g.strokeStyle="rgba(70,190,255,.55)";SEG.forEach(sg=>{g.lineWidth=Math.max(.6,sg.r*.9)*dpr;g.beginPath();sg.P.forEach((p,k)=>{if(k%3&&k!==sg.n)return;k?g.lineTo(mapX(p.x),mapY(p.z)):g.moveTo(mapX(p.x),mapY(p.z));});g.stroke();});
+  g.fillStyle="rgba(243,233,228,.35)";g.font=`${9*dpr}px IBM Plex Mono, monospace`;g.textAlign="center";g.fillText("front",mapW/2,10*dpr);g.fillText("back",mapW/2,mapH-3*dpr);
+  g.textAlign="left";g.fillText("L",2*dpr,mapH/2);g.textAlign="right";g.fillText("R",mapW-2*dpr,mapH/2);mapBase=c;}
+function drawMap(){if(!mapBase)return;const dpr=mapW/mapC.clientWidth;mctx.clearRect(0,0,mapW,mapH);mctx.drawImage(mapBase,0,0);
+  REG.forEach(r=>{const x=mapX(r.at.x),y=mapY(r.at.z);mctx.beginPath();mctx.arc(x,y,(r.found?3.4:3)*dpr,0,6.283);
+    if(r.found){mctx.fillStyle=COLORS[r.s.status];mctx.shadowColor=COLORS[r.s.status];mctx.shadowBlur=8*dpr;mctx.fill();mctx.shadowBlur=0;}
+    else{mctx.strokeStyle="rgba(244,236,226,.8)";mctx.lineWidth=dpr;mctx.stroke();}
+    if(auto===r.i){mctx.beginPath();mctx.arc(x,y,7*dpr,0,6.283);mctx.strokeStyle="rgba(255,196,107,.75)";mctx.stroke();}});
+  mctx.fillStyle="#ff4d5c";mctx.shadowColor="#ff4d5c";mctx.shadowBlur=10*dpr;mctx.beginPath();mctx.arc(mapX(Pp.x),mapY(Pp.z),3.2*dpr,0,6.283);mctx.fill();mctx.shadowBlur=0;}
+mapC.addEventListener("click",e=>{const b=mapC.getBoundingClientRect(),dpr=mapW/b.width,x=(e.clientX-b.left)*dpr,y=(e.clientY-b.top)*dpr;let bi=-1,bd=1e9;
+  REG.forEach(r=>{const d=Math.hypot(mapX(r.at.x)-x,mapY(r.at.z)-y);if(d<bd){bd=d;bi=r.i;}});if(bi>=0&&bd<14*dpr)startAuto(bi);});
+
+/* ================= state + input ================= */
+let mode="surface",tStart=now(),diveT=0,dive0=null,auto=-1,cardI=-1,foundN=0,doneShown=false,donePending=false,hintOff=0;
+const keys=new Set();const mouse=new THREE.Vector2(),mouseS=new THREE.Vector2();
+addEventListener("pointermove",e=>{mouse.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);});
+const KEYS={KeyW:1,KeyA:1,KeyS:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1};
+addEventListener("keydown",e=>{if(!$("#text").hidden)return;
+  if(mode==="surface"&&(e.key==="Enter"||e.key===" ")&&(document.activeElement===document.body||document.activeElement===renderer.domElement)){e.preventDefault();enter();return;}
+  if(mode!=="inside")return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const inUI=e.target.closest&&e.target.closest("#card,#done,a,button");if(inUI&&/Arrow|Space/.test(e.code))return;
+  if(KEYS[e.code]){keys.add(e.code);e.preventDefault();cancelAuto();touched();}
+  if(e.code==="KeyG")startAuto(nextUnfound());
+  if(e.key==="Escape"){if($("#done").classList.contains("on"))$("#doneX").click();else if(cardI>=0)closeCard();else surface();}});
+addEventListener("keyup",e=>keys.delete(e.code));addEventListener("blur",()=>keys.clear());
+let drag=null;
+renderer.domElement.addEventListener("pointerdown",e=>{if(mode!=="inside")return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,y0:e.clientY};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}touched();});
+renderer.domElement.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  const k=touch?.006:.0045;P.aimY=Math.max(-1,Math.min(1,P.aimY-dx*k));if(!touch)P.aimP=Math.max(-.7,Math.min(.7,P.aimP-dy*k));if(Math.abs(dx)+Math.abs(dy)>2)cancelAuto();});
+const endDrag=e=>{if(drag&&drag.id===e.pointerId)drag=null;};renderer.domElement.addEventListener("pointerup",endDrag);renderer.domElement.addEventListener("pointercancel",endDrag);
+// surface: drag to turn, scroll or pinch to zoom, click or tap (without dragging) to go in
+const SP=new Map();let spMoved=0,pinch0=0,idleT=0,zoomPush=0,pitch1=.16,dYaw=0,dPitch=0,zRate=1.2;
+const ZMIN=()=>orbitDist0()*.32,ZMAX=()=>orbitDist0()*2.6;
+renderer.domElement.addEventListener("pointerdown",e=>{if(mode!=="surface")return;SP.set(e.pointerId,{x:e.clientX,y:e.clientY});spMoved=0;if(SP.size===2){const [a,b]=[...SP.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);}try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}});
+renderer.domElement.addEventListener("pointermove",e=>{if(mode!=="surface"||!SP.has(e.pointerId))return;const p=SP.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;spMoved+=Math.abs(dx)+Math.abs(dy);idleT=now()+4;
+  if(SP.size===1){dYaw-=dx*.006;dPitch+=dy*.005;}
+  else if(SP.size===2){const [a,b]=[...SP.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)zoomBy(pinch0/d);pinch0=d;}});
+const spEnd=e=>{if(!SP.has(e.pointerId))return;SP.delete(e.pointerId);pinch0=0;if(SP.size===1){spMoved=99;}};
+renderer.domElement.addEventListener("pointerup",spEnd);renderer.domElement.addEventListener("pointercancel",spEnd);
+renderer.domElement.addEventListener("click",e=>{if(mode!=="surface"||spMoved>=8)return;let pr=pick(e.clientX,e.clientY);if(pr.kind!=="sig"&&probe.kind==="sig"&&e.pointerType!=="touch")pr={kind:"sig",sig:probe.sig,hit:SIG[probe.sig].p.clone()};
+  if(pr.kind==="sig"){pendingAuto=pr.sig;pulseAt(pr.hit);showProbe(pr,e.clientX,e.clientY);setTimeout(enter,380);}
+  else if(pr.kind==="brain"){pulseAt(pr.hit);holoU.uHov.value.copy(pr.hit);pr.stick=now()+2.6;showProbe(pr,e.clientX,e.clientY);}});
+renderer.domElement.addEventListener("pointermove",e=>{if(mode==="surface"&&e.pointerType!=="touch"&&SP.size===0)pickAt={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerleave",()=>{pickAt=null;if(probe.stick<now())showProbe({kind:""});});
+function zoomBy(k){zRate=7;const lo=ZMIN(),hi=ZMAX();const nd=orbitDist*k;if(nd<lo){orbitDist=lo;if(k<1){zoomPush+=(1-k);if(zoomPush>.6)enter();}}else{orbitDist=Math.min(hi,nd);zoomPush=Math.max(0,zoomPush-.05);}idleT=now()+4;}
+function touched(){if(!hintOff)hintOff=now()+10;}
+
+/* ================= riding the arteries ================= */
+const P={seg:0,d:.5,v:0,aimY:0,aimP:0,sel:-1,stopped:false,atEnd:false};const deadSeen=new Set();const Pp=V3(0,0,0),Pt=V3(0,0,1);
+const routeTo=i=>{const path=[];let s=SEG[REG[i].seg];while(s){path.unshift(s.i);s=s.parent!=null?SEG[s.parent]:null;}return path;};
+function vesselDist(i){const path=routeTo(i),here=[];let s=SEG[P.seg];while(s){here.unshift(s.i);s=s.parent!=null?SEG[s.parent]:null;}
+  let c=0;while(c<path.length&&c<here.length&&path[c]===here[c])c++;
+  if(c===here.length){let d=-P.d;for(let k=c-1;k<path.length;k++)d+=SEG[path[k]].L;return d;}
+  let d=P.d;for(let k=c;k<here.length-1;k++)d+=SEG[here[k]].L;for(let k=c;k<path.length;k++)d+=SEG[path[k]].L;return d;}
+let lastAuto=-1;
+function nextUnfound(){let bi=-1,bd=1e9;REG.forEach(r=>{if(r.found)return;const d=vesselDist(r.i);if(d<bd){bd=d;bi=r.i;}});
+  if(bi<0){bi=((cardI>=0?cardI:lastAuto)+1)%NR;}return bi;}
+function startAuto(i){if(mode!=="inside"||i<0)return;auto=i;lastAuto=i;autoPath=new Set(routeTo(i));$("#glide").setAttribute("aria-pressed","true");if(cardI>=0)closeCard();touched();}
+let autoPath=new Set();
+function cancelAuto(){if(auto<0)return;auto=-1;$("#glide").setAttribute("aria-pressed","false");}
+$("#glide").onclick=()=>{if(auto>=0)cancelAuto();else startAuto(nextUnfound());};
+function kidDir(k){const s=SEG[k];const a=s.P[0],b=s.P[Math.min(s.n,Math.ceil(2.5/s.L*s.n))];return b.clone().sub(a).normalize();}
+const aimDir=V3(0,0,1),camUp=V3(0,1,0),tmpA=V3(0,0,0),tmpB=V3(0,0,0),tmpC=V3(0,0,0);
+function deadBelow(k){const s=SEG[k];if(!s.kids.length)return deadSeen.has(k);return s.kids.every(deadBelow);}
+function chooseKid(s){if(!s.kids.length)return -1;if(auto>=0){const k=s.kids.find(k=>autoPath.has(k));if(k!=null)return k;}
+  let best=s.kids[0],bd=-9;for(const k of s.kids){const d=kidDir(k).dot(aimDir)-(deadBelow(k)?.8:0);if(d>bd){bd=d;best=k;}}return best;}
+function pathBack(seg,d,back){let s=SEG[seg];while(back>d&&s.parent!=null){back-=d;s=SEG[s.parent];d=s.L;}return segAt(s,Math.max(0,d-back));}
+// fork markers: a soft ring at each branch mouth
+const ringGeo=new THREE.TorusGeometry(1,.04,8,48);
+const forkRings=[0,1,2,3].map(()=>{const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.renderOrder=5;S2.add(m);return m;});
+const forkEl=$("#fork");let lastSel=-1;
+
+/* ================= cards ================= */
+function openCard(i){cardI=i;const c=$("#card");c.innerHTML=cardHTML(i);c.scrollTop=0;c.classList.add("on");$("#scrim").classList.add("on");document.body.classList.add("carded");$("#read").style.opacity=0;c.inert=false;setTimeout(()=>{if(cardI===i)c.focus({preventScroll:true});},50);
+  c.querySelector("[data-close]").onclick=closeCard;c.querySelector("[data-next]").onclick=()=>{const n=nextUnfound();closeCard();startAuto(n);};}
+function closeCard(){if(cardI<0)return;const c=$("#card");if(c.contains(document.activeElement))renderer.domElement.focus();c.inert=true;cardI=-1;c.classList.remove("on");$("#scrim").classList.remove("on");document.body.classList.remove("carded");$("#read").style.opacity=1;}
+function discover(r){if(r.found)return;r.found=true;foundN++;$("#nFound").textContent=foundN;$("#dots").children[r.i].classList.add("f");
+  const cnt=$("#count");cnt.classList.remove("bump");void cnt.offsetWidth;cnt.classList.add("bump");NEU[r.i].waveT=now();r.colT=now();chime(r.s.status==="lost");uLead.value[r.i]=0;}
+function showDone(){doneShown=true;const d=$("#done");d.inert=false;
+  d.innerHTML=`<h3>All seven found.</h3><p>The rest is dark because I haven't built anything there yet. It doesn't mean that part of the brain is unused. Parked experiments are in the text view.</p><div class="links"><a href="https://github.com/Yatsuiii">GitHub</a><a href="mailto:battyrises@gmail.com">battyrises@gmail.com</a><button type="button" id="doneText" style="text-decoration:underline;text-underline-offset:3px">Read it as text</button></div><button class="x" type="button" id="doneX">Keep riding</button>`;
+  d.classList.add("on");const hide=()=>{d.classList.remove("on");d.inert=true;};$("#doneX").onclick=hide;$("#doneText").onclick=()=>{hide();showText(true);};$("#doneX").focus({preventScroll:true});}
+
+/* ================= enter / surface ================= */
+const ENTRY=SEG[0].P[0].clone();
+function enter(){if(mode!=="surface"||!$("#text").hidden)return;loadBrain().then(fillBrain).catch(()=>{});showProbe({kind:""});pickAt=null;holoU.uHovK.value=0;mode="diving";art1.visible=true;diveT=0;dive0=cam1.position.clone();$("#hero").classList.add("gone");$("#hero").inert=true;$("#enter").blur();}
+$("#enter").onclick=enter;
+renderer.domElement.addEventListener("wheel",e=>{if(mode!=="surface")return;e.preventDefault();zoomBy(Math.exp(Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode===1?16:1)))*.0022));},{passive:false});
+function startInside(){if(pendingAuto>=0){const k=pendingAuto;pendingAuto=-1;setTimeout(()=>startAuto(k),1400);}mode="inside";rp.scene=S2;rp.camera=cam2;P.seg=0;P.d=.5;P.v=4;P.aimY=P.aimP=0;P.stopped=false;P.atEnd=false;lastSel=-1;rS=SEG[0].r;camUp.set(0,1,0);keys.clear();forkEl.classList.remove("on");
+  bloom.enabled=true;bloom.strength=.45;bloom.radius=.5;bloom.threshold=.7;
+  $("#hud").classList.add("on");$("#hud").setAttribute("aria-hidden","false");$("#hud").inert=false;drawMapBase();
+  const intro=$("#intro");intro.innerHTML=`You're a red blood cell in the carotid artery, heading into the brain. Seven spots are lit: my open-source work and six projects. Everything dark is work I haven't done yet.<small>Lights mark projects, not brain activity · ${touch?"drag sideways to aim at forks · drag up to speed up, down to back up":"W faster · A D aim at forks"}</small>`;
+  intro.classList.add("on");setTimeout(()=>intro.classList.remove("on"),6000);document.body.classList.add("intro");setTimeout(()=>document.body.classList.remove("intro"),6000);
+  hint.style.opacity=1;hintOff=0;fadeTo(0,1.1);}
+function surface(){if(mode!=="inside")return;mode="surfacing";cancelAuto();closeCard();$("#done").classList.remove("on");$("#done").inert=true;fadeTo(1,.6,()=>{mode="surface";rp.scene=S1;rp.camera=cam1;brain1.material.uniforms.uOpacity.value=1;
+  bloom.strength=.75;bloom.radius=.55;bloom.threshold=.12;art1.visible=false;
+  $("#hud").classList.remove("on");$("#hud").setAttribute("aria-hidden","true");$("#hud").inert=true;$("#hero").classList.remove("gone");$("#hero").inert=false;$("#enter").focus();
+  cam1.fov=28;cam1.updateProjectionMatrix();camDist=orbitDist*1.5;holoU.uOpacity.value=1;fadeTo(0,1.2);});}
+$("#surface").onclick=surface;$("#surface2").onclick=surface;
+let fadeA=0,fadeB=0,fadeT0=0,fadeD=1,fadeCb=null;
+function fadeTo(v,d,cb){fadeA=fin.uniforms.uFade.value;fadeB=v;fadeT0=now();fadeD=d;fadeCb=cb||null;}
+window.__pause=()=>{keys.clear();cancelAuto();};
+
+/* ================= loop ================= */
+function fitDist(){const a=cam1.aspect;return a<.6?600:a<.8?480:a<1.2?380:320;}
+const orbitDist0=()=>fitDist();
+let orbitDist=400,camDist=700,yaw1=.9,telT=0;const camQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitch1,yaw1,0,"YXZ")),qTmp=new THREE.Quaternion(),eTmp=new THREE.Euler(0,0,0,"YXZ"),vTmp=new THREE.Vector3(),Yax=new THREE.Vector3(0,1,0);const telEl=document.getElementById("telem");
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);fin.uniforms.uRes.value.set(w,h);
+  cam1.aspect=cam2.aspect=w/h;cam2.fov=w/h<.8?82:70;cam1.updateProjectionMatrix();cam2.updateProjectionMatrix();orbitDist=fitDist();if(mode==="inside")drawMapBase();}
+addEventListener("resize",resize);resize();
+$("#loading").remove();
+setTimeout(()=>loadBrain().then(fillBrain).catch(()=>{}),400);
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,ss=t=>t*t*(3-2*t);
+let last=now(),beatPhase=0,hudT=0,rS=SEG[0].r;
+const qq=new THREE.Quaternion(),m4=new THREE.Matrix4(),sc=V3(1,1,1),UPW=V3(0,1,0);
+function step(dt,t){
+  const s=SEG[P.seg];
+  // --- speed: the blood carries you; W adds, S brakes and backs up
+  let thr=0,aim=0;
+  if(keys.has("KeyW")||keys.has("ArrowUp"))thr+=1;if(keys.has("KeyS")||keys.has("ArrowDown"))thr-=1;
+  if(keys.has("KeyA")||keys.has("ArrowLeft"))aim+=1;if(keys.has("KeyD")||keys.has("ArrowRight"))aim-=1;
+  if(touch&&drag){thr+=Math.max(-1,Math.min(1,(drag.y0-drag.y)/90));}
+  let target=cardI>=0&&thr===0?0:7+Math.max(0,thr)*13+Math.min(0,thr)*17;
+  if(auto>=0){target=autoPath.has(P.seg)?15:-12;}
+  if(P.stopped&&target>0)target=0;
+  if(auto<0&&s.kids.length>1&&s.L-P.d<10&&P.v>0)target=Math.min(target,thr>0?9:4.5);
+  P.v+=(target-P.v)*Math.min(1,dt*(target===0?3:1.6));
+  P.aimY=Math.max(-1,Math.min(1,P.aimY+aim*1.6*dt));
+  const nearEnd=s.L-P.d<9&&s.kids.length>1;
+  if(!drag&&!aim&&!nearEnd){P.aimY*=Math.exp(-dt*1.2);P.aimP*=Math.exp(-dt*1.2);}
+  // --- move along the vessel, choose at forks
+  P.d+=P.v*dt;P.stopped=false;
+  if(P.d>=s.L){if(s.kids.length){const k=chooseKid(s);P.d-=s.L;P.seg=k;if(s.kids.length>1)tick();if(auto<0&&SEG[k].L>4)P.aimY*=.4;}
+    else{P.d=s.L;P.v=Math.min(0,P.v);P.stopped=true;if(!P.atEnd){P.atEnd=true;if(s.dive&&s.end>=0){discover(REG[s.end]);if(cardI!==s.end)openCard(s.end);if(auto===s.end)cancelAuto();}else deadSeen.add(s.i);}}}
+  else if(P.d<0){if(s.parent!=null){P.seg=s.parent;P.d+=SEG[s.parent].L;}else{P.d=0;P.v=Math.max(0,P.v);}}
+  if(P.atEnd&&(P.seg!==s.i||P.d<SEG[P.seg].L-.01))P.atEnd=false;
+  if(cardI>=0){const cs=SEG[REG[cardI].seg];if(P.seg!==cs.i||cs.L-P.d>6)closeCard();}
+  const S=SEG[P.seg];const [p,tg]=segAt(S,P.d);Pp.copy(p);Pt.copy(tg);
+  rS+=(S.r-rS)*Math.min(1,dt*2);
+  {const tn=S.dive?2.2+9*ss(Math.max(0,Math.min(1,1-(S.L-P.d)/8))):2.2;uNear.value+=(tn-uNear.value)*Math.min(1,dt*3);}
+  // --- frame: up vector kept stable, aim rotates the view (and picks the branch)
+  tmpA.copy(UPW).addScaledVector(Pt,-UPW.dot(Pt));if(tmpA.lengthSq()<1e-4)tmpA.set(1,0,0);tmpA.normalize();camUp.lerp(tmpA,Math.min(1,dt*3)).normalize();
+  const side=tmpB.crossVectors(Pt,camUp).normalize();
+  aimDir.copy(Pt).applyAxisAngle(camUp,P.aimY*.9).applyAxisAngle(side,P.aimP*.7).normalize();
+  // --- the cell you ride, the camera behind it
+  me.position.copy(Pp);me.quaternion.setFromUnitVectors(UPW,Pt);me.rotateOnAxis(UPW,t*.5);const cs=rS*.26;me.scale.set(cs,cs,cs);
+  me.material.uniforms.uLamp.value.copy(Pp).addScaledVector(Pt,rS);
+  const back=pathBack(P.seg,P.d,Math.max(.8,rS*3.6))[0];
+  cam2.position.copy(back).addScaledVector(camUp,rS*.42);
+  cam2.up.copy(camUp);cam2.lookAt(tmpC.copy(Pp).addScaledVector(aimDir,rS*4));
+  lamp.value.copy(Pp).addScaledVector(Pt,rS*1.5);
+  const fov=(innerWidth/innerHeight<.8?82:70)+Math.min(6,Math.abs(P.v)*.3);if(Math.abs(cam2.fov-fov)>.05){cam2.fov+=(fov-cam2.fov)*Math.min(1,dt*2);cam2.updateProjectionMatrix();}
+  // --- forks
+  forkRings.forEach(r=>r.material.opacity=0);
+  const nk=S.kids.length;let sel=-1;
+  if(nk>1&&S.L-P.d<14){sel=chooseKid(S);S.kids.forEach((k,j)=>{const ks=SEG[k],[kp,kt]=segAt(ks,Math.min(ks.L,1.6));const r=forkRings[j];if(!r)return;r.position.copy(kp);r.lookAt(tmpC.copy(kp).add(kt));r.scale.setScalar(ks.r*1.05);
+      const lit=ks.mask&REG.reduce((m,g)=>g.found?m:m|(1<<g.i),0);const dd=deadBelow(k);r.material.color.set(k===sel?"#ffc46b":(lit?"#f4ece2":"#6b4a4a"));r.material.opacity=(k===sel?.6:dd?.1:.25)*Math.min(1,(14-(S.L-P.d))/5);});
+    if(sel!==lastSel){lastSel=sel;const ks=SEG[sel];const leads=REG.filter(g=>!g.found&&(ks.mask>>g.i)&1).length,foundL=REG.filter(g=>g.found&&(ks.mask>>g.i)&1).length;
+      forkEl.innerHTML=`Fork · ${nk} branches · this one: <b class="${leads?"w":""}">${leads?(leads===1?"a lit region ahead":leads+" lit regions ahead"):foundL?"regions you've found":deadBelow(sel)?"a dead end you've seen":"no lit region ahead"}</b>${auto>=0?"":touch?" · drag sideways to aim":" · A D to aim"}`;}
+    forkEl.classList.add("on");}
+  else if(nk===1&&SEG[S.kids[0]].dive&&S.L-P.d<10){const ks=SEG[S.kids[0]];const g=REG[ks.end];forkEl.innerHTML=g.found?`Back into <b>${g.s.name}</b>`:`<b class="w">A lit region ahead</b>`;forkEl.classList.add("on");lastSel=-1;}
+  else if(P.stopped&&!S.dive){forkEl.innerHTML=`Dead end · <b>no project here yet</b> · ${touch?"hold and drag down":"S"} to ride back`;forkEl.classList.add("on");lastSel=-1;}
+  else{forkEl.classList.remove("on");lastSel=-1;}
+  // --- the rest of the blood
+  for(let i=0;i<NC;i++){const c=CS[i];let cs2=SEG[c.s];c.d+=dt*c.sp*(1.15-c.rf*c.rf);
+    if(c.d>=cs2.L){if(cs2.kids.length){c.d-=cs2.L;c.s=cs2.kids[Math.floor(R()*cs2.kids.length)];}else{const ns=SEG[bigSeg[Math.floor(R()*bigSeg.length)]];c.s=ns.i;c.d=0;}cs2=SEG[c.s];}
+    const [cp,ct]=segAt(cs2,c.d);tmpA.copy(UPW).cross(ct);if(tmpA.lengthSq()<1e-4)tmpA.set(1,0,0);tmpA.normalize();tmpB.crossVectors(ct,tmpA);c.a+=dt*.4;
+    const rr=c.rf*cs2.r;cp.addScaledVector(tmpA,Math.cos(c.a)*rr).addScaledVector(tmpB,Math.sin(c.a)*rr);
+    const dd=cp.distanceTo(Pp);if(dd<rS*.7){cp.addScaledVector(tmpC.copy(cp).sub(Pp).normalize(),rS*.7-dd);}
+    qq.setFromAxisAngle(c.ax,t*.7+c.ph);const k=cs2.r*.2;sc.set(k,k,k);m4.compose(cp,qq,sc);cells.setMatrixAt(i,m4);}
+  cells.instanceMatrix.needsUpdate=true;
+  // --- regions
+  REG.forEach((r,i)=>{const N=NEU[i];const tk=r.found?1:.35;N.uK.value+=(tk-N.uK.value)*Math.min(1,dt*1.5);
+    if(r.colT){const k=Math.min(1,(t-r.colT)/1.6);N.uC.value.copy(UNFOUND).lerp(r.col,ss(k));if(k>=1)r.colT=0;}
+    uRegC.value[i].set(N.uC.value.r,N.uC.value.g,N.uC.value.b);uRegK.value[i]=.25+.75*N.uK.value;
+    const d=r.at.distanceTo(cam2.position);N.halo.material.opacity=(.12+.2*N.uK.value)*(.7+.3*U.uBeat.value)*ss(Math.min(1,Math.max(0,(d-4)/20)));N.halo.scale.setScalar(12+10*N.uK.value);
+    if(N.waveT>0){const k=(t-N.waveT)/1.8;if(k>=1){N.waveT=-1;N.wave.material.opacity=0;}else{N.wave.scale.setScalar(2+k*40);N.wave.material.opacity=(1-k)*(1-k)*.5;}}
+    N.grp.rotation.y+=dt*.04;});
+  if(foundN===NR&&!doneShown&&cardI<0&&!donePending){donePending=true;setTimeout(()=>{donePending=false;if(cardI<0&&mode==="inside"&&!doneShown)showDone();},800);}
+  if(AC&&soundOn){flowLP.frequency.setTargetAtTime(160+Math.abs(P.v)*30,AC.currentTime,.15);flowG.gain.setTargetAtTime(.3+Math.min(.4,Math.abs(P.v)*.02),AC.currentTime,.2);}
+  if(t>hudT){hudT=t+.15;const m=wToMni(Pp).map(v=>Math.round(v));
+    const base=BASE.has(S.name||"")||(BASE.has(S.terr)&&!S.parent);const where=base?"under the brain, circle of Willis":placeAt(m);
+    const tn=TERR[S.terr]||"artery";const sd=S.terr==="acomm"?"":S.tside<0?"left ":S.tside>0?"right ":"";
+    const st=S.dive&&S.end>=0?`<span class="lit">${REG[S.end].found?REG[S.end].s.name:"into a lit region"}</span>`:"";
+    $("#read").innerHTML=`<b>${!S.name&&!BASE.has(S.terr)?"branch of the "+sd+tn:sd+tn}</b>${st?" · "+st:""}<br>${where} · MNI152 ${m[0]} ${m[1]} ${m[2]} · speed ${Math.abs(Math.round(P.v))}${P.v<-.5?" back":""}`;
+    drawMap();}
+  if(hintOff&&t>hintOff)hint.style.opacity=0;
+}
+function frame(){
+  if(!$("#text").hidden){last=now();requestAnimationFrame(frame);return;}
+  const t=now(),dt=Math.min(.05,t-last);last=t;U.uTime.value=t-tStart;fin.uniforms.uTime.value=t;
+  beatPhase+=dt*64/60;if(beatPhase>=1){beatPhase-=1;if(AC){thump(AC.currentTime,1);thump(AC.currentTime+.26,.6);}}
+  const b1=Math.exp(-beatPhase*14),b2=Math.exp(-Math.max(0,beatPhase-.26)*16)*(beatPhase>.26?.6:0);U.uBeat.value=reduce?0:Math.min(1,b1+b2);
+  if(fadeD){const k=Math.min(1,(t-fadeT0)/fadeD);fin.uniforms.uFade.value=fadeA+(fadeB-fadeA)*ss(k);if(k>=1&&fadeCb){const cb=fadeCb;fadeCb=null;cb();}}
+  mouseS.lerp(mouse,Math.min(1,dt*2.5));
+  if(mode==="surface"||mode==="diving"){
+    holoU.uScan.value=-90+((t-tStart)*28)%190;if(mode==="surface"){const zk=Math.max(0,Math.min(1,(camDist-ZMIN())/(orbitDist0()-ZMIN())));bloom.enabled=true;bloom.strength=.2+.25*zk;holoU.uOpacity.value=.6+.15*zk;}holoRings.arc.rotation.z-=dt*.4;
+    if(mode==="surface"){
+      if(pickAt&&t>pickT&&SP.size===0){pickT=t+.03;const pr=pick(pickAt.x,pickAt.y);if(probe.stick<t||pr.kind){showProbe(pr,pickAt.x,pickAt.y);if(pr.kind==="brain")holoU.uHov.value.lerp(pr.hit,.6);}renderer.domElement.style.cursor=pr.kind==="sig"?"pointer":pr.kind?"crosshair":"grab";if(pr.kind)idleT=Math.max(idleT,t+1.5);}
+      if(probe.stick&&probe.stick<t&&!pickAt){probe.stick=0;showProbe({kind:""});}
+      const hk=probe.kind==="brain"?1:0;holoU.uHovK.value+=(hk-holoU.uHovK.value)*Math.min(1,dt*6);
+      const vd=tmpA.copy(cam1.position).normalize();
+      SIG.forEach((g,i)=>{const face=Math.max(0,g.n.dot(tmpB.copy(cam1.position).sub(g.p).normalize()));const hv=probe.kind==="sig"&&probe.sig===i;
+        const k=(.35+.65*face)*(.75+.25*Math.sin(t*2.4+g.ph));g.sp.material.opacity=Math.min(1,k*(hv?1.4:1));g.sp.scale.setScalar((hv?11:7)*(1+.12*Math.sin(t*2.4+g.ph))*(camDist/300));
+        g.sp.material.color.set(g.r.found?COLORS[g.r.s.status]:"#ffc46b");});
+      if(t>telT){telT=t+.2;const az=((Math.atan2(cam1.position.x,cam1.position.z)*57.3)%360+360)%360,el=Math.asin(cam1.position.y/cam1.position.length())*57.3,zm=orbitDist0()/camDist;
+        const sc=Math.round(((holoU.uScan.value+90)/190)*100);const fN=REG.filter(r=>r.found).length;
+        telEl.innerHTML=`<i>SCAN</i> ${"▮".repeat(Math.round(sc/10)).padEnd(10,"·")} ${String(sc).padStart(3," ")}%<br><i>ZOOM</i> ${zm.toFixed(2)}×  <i>AZ</i> ${Math.round(az)}°  <i>EL</i> ${Math.round(el)}°<br><i>SIGNALS</i> 7 · <i>FOUND</i> ${fN}${probe.kind==="brain"?"<br><i>PROBE</i> "+wToMni(probe.hit).map(v=>Math.round(v)).join(" "):""}`;}
+    }
+    if(mode==="surface"){if(!reduce&&t>idleT)camQ.premultiply(qTmp.setFromAxisAngle(Yax,dt*.06));const fd=1-Math.exp(-dt*14);camQ.multiply(qTmp.setFromEuler(eTmp.set(-dPitch*fd,dYaw*fd,0)));camQ.normalize();dYaw*=1-fd;dPitch*=1-fd;camDist+=(orbitDist-camDist)*(1-Math.exp(-dt*zRate));cam1.quaternion.copy(camQ).multiply(qTmp.setFromEuler(eTmp.set(mouseS.y*.05,mouseS.x*.1,0)));cam1.position.set(0,0,camDist).applyQuaternion(cam1.quaternion);cam1.position.y-=6;}
+    else{diveT+=dt/(reduce?.4:3.2);const k=Math.min(1,diveT),e=ease(k);
+      // swing under the brain to where the carotid enters, then into it
+      const b=ENTRY.clone().addScaledVector(SEG[0].T[0],-2);cam1.position.copy(dive0).lerp(b,e);cam1.fov=28+e*44;holoU.uOpacity.value=1-.6*ss(Math.max(0,(k-.5)/.5));cam1.updateProjectionMatrix();cam1.lookAt(tmpC.copy(ENTRY).lerp(SEG[0].P[8],e));
+      if(k>.82&&fadeB!==1&&brainReady){brain2.visible=true;fadeTo(1,.45,startInside);}}
+  }else if(mode==="inside"||mode==="surfacing")step(dt,t);
+  composer.render();requestAnimationFrame(frame);
+}
+// email links: copy the address and show it, since mail links can be blocked where the page is embedded
+(()=>{const ADDR="battyrises@gmail.com";const tst=document.createElement("div");tst.id="mailToast";tst.setAttribute("role","status");
+  tst.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99;background:rgba(4,14,22,.94);border:1px solid rgba(120,220,255,.35);color:#dff6ff;font:400 13px/1.5 'IBM Plex Mono',monospace;padding:10px 14px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;user-select:text;-webkit-user-select:text;max-width:calc(100vw - 32px);text-align:center";
+  document.body.appendChild(tst);let tt=0;
+  const copy=async()=>{try{await navigator.clipboard.writeText(ADDR);return true;}catch(_){}try{const ta=document.createElement("textarea");ta.value=ADDR;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;}catch(_){return false;}};
+  document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest('a[href^="mailto:"]');if(!a)return;e.preventDefault();e.stopPropagation();const ok=await copy();
+    tst.innerHTML=(ok?"Email copied: ":"Email: ")+"<b>"+ADDR+"</b>";tst.style.opacity="1";tst.style.pointerEvents="auto";clearTimeout(tt);tt=setTimeout(()=>{tst.style.opacity="0";tst.style.pointerEvents="none";},4000);},true);})();
+window.__brain={sig:()=>SIG.map(g=>{const v=g.p.clone().project(cam1);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,g.n.dot(cam1.position.clone().sub(g.p).normalize())];}),P,REG,SEG,startInside:()=>{$("#hero").classList.add("gone");$("#hero").inert=true;startInside();},startAuto,discover:i=>discover(REG[i]),keys};
+if(location.hash==="#inside")window.__brain.startInside();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>

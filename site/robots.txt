@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yatsu.work/sitemap.xml
