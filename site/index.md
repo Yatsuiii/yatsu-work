@@ -1,6 +1,6 @@
 # Yatsu (Raghav Sharma)
 
-I'm Raghav, a Python engineer in Bengaluru, and I'm learning my way into AI, neuroscience and psychology to understand humans. I came at it through agent infrastructure: the protocols and runtimes agents run on (MCP, A2A, Google ADK) and the memory, signing and coordination around them. Now I'm going deeper, checking what brain models and agent memory get right and wrong about how people actually work. What's below is the trail so far: fixes upstream in agent infrastructure, my own agent projects, and evaluation work on brain models.
+I'm a Python engineer in Bengaluru working on agent infrastructure: the protocols and runtimes agents run on (MCP, A2A, Google ADK) and the parts around them, like memory, signing and coordination between agents. Most of my work so far is upstream, in Google ADK, the A2A Python SDK, agentrust's cMCP gateway and DataHub. After that come my own agent projects, then some evaluation work on brain models and reproducibility.
 
 - GitHub: https://github.com/Yatsuiii
 - Email: battyrises@gmail.com
