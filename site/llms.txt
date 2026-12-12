@@ -1,25 +1,25 @@
-# Yatsu (Raghav Sharma)
+# Raghav Sharma
 
-> Python engineer working on agent infrastructure. Fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.
+> Builds agent infrastructure. Fixes merged in Google ADK, the A2A Python SDK and agentrust's cMCP.
 
-Site: https://yatsu.work. Bengaluru, India. Contact: battyrises@gmail.com. Code: https://github.com/Yatsuiii. Startup: https://agentreceipts.tech
+Site: https://yatsu.work. Contact: battyrises@gmail.com. Code: https://github.com/Yatsuiii. Startup: https://agentreceipts.tech
 
-The home page is an interactive 3D brain; the same content is in plain HTML on that page and in Markdown below.
+The home page is plain text, with an optional 3D brain at #brain; the same content is in Markdown below.
 
 ## Pages
 
 - [Full profile in Markdown](index.md): open-source work, agent projects, evaluation work, work history and education
-- [Home page](index.html): same text as HTML, plus the 3D brain
+- [Home page](index.html): same text as HTML, with an optional 3D brain
 
 ## Open source
 
 - [google/adk-python #6989 · commit 7099ce45](https://github.com/google/adk-python/commit/7099ce45): The A2A message and artifact converters dropped long-running tool ids, so a tool call waiting on human input looked finished. Landed on main through Google's internal merge.
 - [google/adk-python #6947 · commit 3a37d7ac](https://github.com/google/adk-python/commit/3a37d7ac): VertexAiMemoryBankService.search_memory dropped custom_metadata on every read. Landed on main through Google's internal merge.
 - [a2aproject/a2a-python #1366](https://github.com/a2aproject/a2a-python/pull/1366): When an agent's executor crashed, the client was still told the task was submitted. The server now records executor failures through the event consumer, so a failed task shows as failed. The in-memory store used in tests hid the race; the database store didn't.
-- [agentrust-io/cmcp #779 · #768](https://github.com/agentrust-io/cmcp/pull/779): Opt-in sealed TRACE signing key on the TPM tier, and the operator token kept out of the gateway's attestation measurement.
-- [agentrust-io/cmcp #544 · #556 · #561 · #570](https://github.com/agentrust-io/cmcp/pull/544): Hardened the JSON-RPC gate on both the gateway and the mock upstream, and capped string length in tool arguments.
-- [agentrust-io/cmcp #574 · #606 · #634 · #661](https://github.com/agentrust-io/cmcp/pulls?q=is%3Apr+is%3Amerged+author%3AYatsuiii): Wrote the execution-correlation proposal and its first execution-state code, made sessions release their resources on every exit path, and wired session_state_path through config and startup.
-- [datahub-project/datahub #18826 · #18900](https://github.com/datahub-project/datahub/pull/18826): Incident updates no longer wipe fields the caller didn't send, and raiseIncident can take a caller ID so retries are safe.
+- agentrust-io/cmcp [#779](https://github.com/agentrust-io/cmcp/pull/779) · [#768](https://github.com/agentrust-io/cmcp/pull/768): Opt-in sealed TRACE signing key on the TPM tier, and the operator token kept out of the gateway's attestation measurement.
+- agentrust-io/cmcp [#544](https://github.com/agentrust-io/cmcp/pull/544) · [#556](https://github.com/agentrust-io/cmcp/pull/556) · [#561](https://github.com/agentrust-io/cmcp/pull/561) · [#570](https://github.com/agentrust-io/cmcp/pull/570): Hardened the JSON-RPC gate on both the gateway and the mock upstream, and capped string length in tool arguments.
+- agentrust-io/cmcp [#574](https://github.com/agentrust-io/cmcp/pull/574) · [#606](https://github.com/agentrust-io/cmcp/pull/606) · [#634](https://github.com/agentrust-io/cmcp/pull/634) · [#661](https://github.com/agentrust-io/cmcp/pull/661): Wrote the execution-correlation proposal and its first execution-state code, made sessions release their resources on every exit path, and wired session_state_path through config and startup.
+- datahub-project/datahub [#18826](https://github.com/datahub-project/datahub/pull/18826) · [#18900](https://github.com/datahub-project/datahub/pull/18900): Incident updates no longer wipe fields the caller didn't send, and raiseIncident can take a caller ID so retries are safe.
 - [candelahq/candela #295](https://github.com/candelahq/candela/pull/295): Flags cost and latency spikes against a rolling baseline.
 - [odysseus-dev/odysseus #669](https://github.com/odysseus-dev/odysseus/pull/669): Usernames are lowercased when the auth config loads.
 

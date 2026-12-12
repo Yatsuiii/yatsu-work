@@ -1,6 +1,6 @@
 # yatsu-work
 
-Source for https://yatsu.work, the personal portfolio of Yatsu (Raghav Sharma). A static site, no build step.
+Source for https://yatsu.work, the personal portfolio of Raghav Sharma. A static site, no build step.
 
 ```
 site/       the deployed site: index.html (the page, its styles and scripts), the brain meshes (*.txt, vessels.json),

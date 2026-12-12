@@ -1,6 +1,6 @@
-# Yatsu (Raghav Sharma)
+# Raghav Sharma
 
-I'm a Python engineer based in Bengaluru, building agent infrastructure: the protocols and runtimes that agents rely on (MCP, A2A, Google ADK) and supporting pieces like memory, signing, and coordination between agents. Most of my work so far is upstream: Google ADK, the A2A Python SDK, agentrust's cMCP gateway, and DataHub. After that come my own agent projects, then evaluation work on brain models, then the experiments that didn't hold up.
+I build agent infrastructure: the protocols and runtimes that agents rely on (MCP, A2A, Google ADK) and supporting pieces like memory, signing, and coordination between agents. Most of my work so far is upstream: Google ADK, the A2A Python SDK, agentrust's cMCP gateway, and DataHub. After that come my own agent projects, then evaluation work on brain models, then the experiments that didn't hold up.
 
 - GitHub: https://github.com/Yatsuiii
 - Startup: https://agentreceipts.tech
@@ -16,10 +16,10 @@ Fixes and features merged into agent infrastructure other people run: Google's A
 - **google/adk-python** [#6989 · commit 7099ce45](https://github.com/google/adk-python/commit/7099ce45): The A2A message and artifact converters dropped long-running tool ids, so a tool call waiting on human input looked finished. Landed on main through Google's internal merge.
 - **google/adk-python** [#6947 · commit 3a37d7ac](https://github.com/google/adk-python/commit/3a37d7ac): VertexAiMemoryBankService.search_memory dropped custom_metadata on every read. Landed on main through Google's internal merge.
 - **a2aproject/a2a-python** [#1366](https://github.com/a2aproject/a2a-python/pull/1366): When an agent's executor crashed, the client was still told the task was submitted. The server now records executor failures through the event consumer, so a failed task shows as failed. The in-memory store used in tests hid the race; the database store didn't.
-- **agentrust-io/cmcp** [#779 · #768](https://github.com/agentrust-io/cmcp/pull/779): Opt-in sealed TRACE signing key on the TPM tier, and the operator token kept out of the gateway's attestation measurement.
-- **agentrust-io/cmcp** [#544 · #556 · #561 · #570](https://github.com/agentrust-io/cmcp/pull/544): Hardened the JSON-RPC gate on both the gateway and the mock upstream, and capped string length in tool arguments.
-- **agentrust-io/cmcp** [#574 · #606 · #634 · #661](https://github.com/agentrust-io/cmcp/pulls?q=is%3Apr+is%3Amerged+author%3AYatsuiii): Wrote the execution-correlation proposal and its first execution-state code, made sessions release their resources on every exit path, and wired session_state_path through config and startup.
-- **datahub-project/datahub** [#18826 · #18900](https://github.com/datahub-project/datahub/pull/18826): Incident updates no longer wipe fields the caller didn't send, and raiseIncident can take a caller ID so retries are safe.
+- **agentrust-io/cmcp** [#779](https://github.com/agentrust-io/cmcp/pull/779) · [#768](https://github.com/agentrust-io/cmcp/pull/768): Opt-in sealed TRACE signing key on the TPM tier, and the operator token kept out of the gateway's attestation measurement.
+- **agentrust-io/cmcp** [#544](https://github.com/agentrust-io/cmcp/pull/544) · [#556](https://github.com/agentrust-io/cmcp/pull/556) · [#561](https://github.com/agentrust-io/cmcp/pull/561) · [#570](https://github.com/agentrust-io/cmcp/pull/570): Hardened the JSON-RPC gate on both the gateway and the mock upstream, and capped string length in tool arguments.
+- **agentrust-io/cmcp** [#574](https://github.com/agentrust-io/cmcp/pull/574) · [#606](https://github.com/agentrust-io/cmcp/pull/606) · [#634](https://github.com/agentrust-io/cmcp/pull/634) · [#661](https://github.com/agentrust-io/cmcp/pull/661): Wrote the execution-correlation proposal and its first execution-state code, made sessions release their resources on every exit path, and wired session_state_path through config and startup.
+- **datahub-project/datahub** [#18826](https://github.com/datahub-project/datahub/pull/18826) · [#18900](https://github.com/datahub-project/datahub/pull/18900): Incident updates no longer wipe fields the caller didn't send, and raiseIncident can take a caller ID so retries are safe.
 - **candelahq/candela** [#295](https://github.com/candelahq/candela/pull/295): Flags cost and latency spikes against a rolling baseline.
 - **odysseus-dev/odysseus** [#669](https://github.com/odysseus-dev/odysseus/pull/669): Usernames are lowercased when the auth config loads.
 
@@ -165,7 +165,7 @@ Leave-one-site-out ROC AUC:
 - four sites (NYU, USM, UCLA, UM), 529 held-out subjects: 0.7872
 - all 20 sites, 1,102 subjects: 0.7298
 
-I don't have the original results files, so the numbers can't be reproduced from the repo. Later I compared it with logistic regression, which performed just as well. Site-adversarial training doesn't ensure that every scanner, motion or demographic confound is eliminated.
+I don't have the original results files, so the numbers can't be reproduced from the repo. A plain logistic regression I ran later does about as well: pooled AUC 0.776 on the four sites and 0.743 on all of them, on slightly fewer subjects ([script and output](https://github.com/Yatsuiii/Brain-Connectivity-GCN/tree/main/baselines)). Site-adversarial training doesn't ensure that every scanner, motion or demographic confound is eliminated.
 
 [Repo](https://github.com/Yatsuiii/Brain-Connectivity-GCN)
 
@@ -200,7 +200,7 @@ Stack: Python
 ## Achievements
 
       
-1st place, Fine-Tuning Track, lablab.ai AMD Developer Hackathon 2026, with BrainConnect-ASD, a brain-connectivity fMRI model. [Repo](https://github.com/Yatsuiii/Brain-Connectivity-GCN). Later I tested it against logistic regression, which did just as well.
+1st place, Fine-Tuning Track, lablab.ai AMD Developer Hackathon 2026, with BrainConnect-ASD, a brain-connectivity fMRI model. [Repo](https://github.com/Yatsuiii/Brain-Connectivity-GCN). A plain logistic regression baseline later did about as well ([script and output](https://github.com/Yatsuiii/Brain-Connectivity-GCN/tree/main/baselines)).
 
       
 ## Work
@@ -216,12 +216,6 @@ Stack: Python
 
       
 **B.Tech, Computer Science and Engineering**, Manipal University Jaipur · 2021–2025.
-
-      
-## Certifications
-
-      
-AWS Academy Graduate: Cloud Foundations, and Cloud Security Foundations.
 
       
 ---
