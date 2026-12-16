@@ -27,7 +27,7 @@ cab487e3095fd082186c593839ebc6d157f89550e463a7c272e03d253320de29  hero.txt
 6e8d981a0531aba2f1fe902b054f942f25662c610cba8caaf38ad75227c623f0  vessels.json
 ```
 
-## Restructure (2026-12-10, owner-approved text)
+## Restructure (2026-12-10)
 
 The brain now has six lights instead of seven and the project cards were rewritten and regrouped. Changed: the card data
 (`STOPS` in `index.html`), a card layout that can hold several parts, the "seven" counts (corner counter, "Found x of 6",
